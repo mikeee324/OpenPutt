@@ -44,7 +44,7 @@ MonoBehaviour:
       Data: 
     - Name: 
       Entry: 12
-      Data: 22
+      Data: 23
     - Name: 
       Entry: 7
       Data: 
@@ -555,13 +555,13 @@ MonoBehaviour:
       Data: 
     - Name: $k
       Entry: 1
-      Data: ballResetSounds
+      Data: ballLandSounds
     - Name: $v
       Entry: 7
       Data: 33|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
-      Data: ballResetSounds
+      Data: ballLandSounds
     - Name: <UserType>k__BackingField
       Entry: 9
       Data: 29
@@ -591,7 +591,8 @@ MonoBehaviour:
       Data: 35|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
     - Name: tooltip
       Entry: 1
-      Data: List of sounds to play when the players ball gets reset (randomised)
+      Data: List of sounds to play when the ball lands after a flight (randomised).
+        Leave empty to use the ball hit sounds
     - Name: 
       Entry: 8
       Data: 
@@ -612,13 +613,13 @@ MonoBehaviour:
       Data: 
     - Name: $k
       Entry: 1
-      Data: maxScoreReachSounds
+      Data: ballResetSounds
     - Name: $v
       Entry: 7
       Data: 36|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
-      Data: maxScoreReachSounds
+      Data: ballResetSounds
     - Name: <UserType>k__BackingField
       Entry: 9
       Data: 29
@@ -648,8 +649,7 @@ MonoBehaviour:
       Data: 38|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
     - Name: tooltip
       Entry: 1
-      Data: List of sounds to play when the player hits the max score for the current
-        hole (randomised)
+      Data: List of sounds to play when the players ball gets reset (randomised)
     - Name: 
       Entry: 8
       Data: 
@@ -670,13 +670,13 @@ MonoBehaviour:
       Data: 
     - Name: $k
       Entry: 1
-      Data: ballHoleSounds
+      Data: maxScoreReachSounds
     - Name: $v
       Entry: 7
       Data: 39|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
-      Data: ballHoleSounds
+      Data: maxScoreReachSounds
     - Name: <UserType>k__BackingField
       Entry: 9
       Data: 29
@@ -706,6 +706,64 @@ MonoBehaviour:
       Data: 41|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
     - Name: tooltip
       Entry: 1
+      Data: List of sounds to play when the player hits the max score for the current
+        hole (randomised)
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 13
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 7
+      Data: 
+    - Name: $k
+      Entry: 1
+      Data: ballHoleSounds
+    - Name: $v
+      Entry: 7
+      Data: 42|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
+    - Name: <Name>k__BackingField
+      Entry: 1
+      Data: ballHoleSounds
+    - Name: <UserType>k__BackingField
+      Entry: 9
+      Data: 29
+    - Name: <SystemType>k__BackingField
+      Entry: 9
+      Data: 29
+    - Name: <SyncMode>k__BackingField
+      Entry: 7
+      Data: System.Nullable`1[[UdonSharp.UdonSyncMode, UdonSharp.Runtime]], mscorlib
+    - Name: 
+      Entry: 6
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: <IsSerialized>k__BackingField
+      Entry: 5
+      Data: true
+    - Name: _fieldAttributes
+      Entry: 7
+      Data: 43|System.Collections.Generic.List`1[[System.Attribute, mscorlib]], mscorlib
+    - Name: 
+      Entry: 12
+      Data: 1
+    - Name: 
+      Entry: 7
+      Data: 44|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
+    - Name: tooltip
+      Entry: 1
       Data: List of sounds to play when the players ball enters a hole (If randomise
         hole sounds is off, this list picks a sound from this list by using the course
         number)
@@ -732,7 +790,7 @@ MonoBehaviour:
       Data: holeInOneSounds
     - Name: $v
       Entry: 7
-      Data: 42|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
+      Data: 45|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
       Data: holeInOneSounds
@@ -756,13 +814,13 @@ MonoBehaviour:
       Data: true
     - Name: _fieldAttributes
       Entry: 7
-      Data: 43|System.Collections.Generic.List`1[[System.Attribute, mscorlib]], mscorlib
+      Data: 46|System.Collections.Generic.List`1[[System.Attribute, mscorlib]], mscorlib
     - Name: 
       Entry: 12
       Data: 2
     - Name: 
       Entry: 7
-      Data: 44|UnityEngine.HeaderAttribute, UnityEngine.CoreModule
+      Data: 47|UnityEngine.HeaderAttribute, UnityEngine.CoreModule
     - Name: header
       Entry: 1
       Data: Score Related Sounds
@@ -771,7 +829,7 @@ MonoBehaviour:
       Data: 
     - Name: 
       Entry: 7
-      Data: 45|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
+      Data: 48|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
     - Name: tooltip
       Entry: 1
       Data: List of sounds to play when the playersgets a hole in one (randomised)
@@ -798,68 +856,10 @@ MonoBehaviour:
       Data: condorSounds
     - Name: $v
       Entry: 7
-      Data: 46|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
-    - Name: <Name>k__BackingField
-      Entry: 1
-      Data: condorSounds
-    - Name: <UserType>k__BackingField
-      Entry: 9
-      Data: 29
-    - Name: <SystemType>k__BackingField
-      Entry: 9
-      Data: 29
-    - Name: <SyncMode>k__BackingField
-      Entry: 7
-      Data: System.Nullable`1[[UdonSharp.UdonSyncMode, UdonSharp.Runtime]], mscorlib
-    - Name: 
-      Entry: 6
-      Data: 
-    - Name: 
-      Entry: 8
-      Data: 
-    - Name: <IsSerialized>k__BackingField
-      Entry: 5
-      Data: true
-    - Name: _fieldAttributes
-      Entry: 7
-      Data: 47|System.Collections.Generic.List`1[[System.Attribute, mscorlib]], mscorlib
-    - Name: 
-      Entry: 12
-      Data: 1
-    - Name: 
-      Entry: 7
-      Data: 48|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
-    - Name: tooltip
-      Entry: 1
-      Data: List of sounds to play when the player finishes a course with a score
-        4 or below par (randomised)
-    - Name: 
-      Entry: 8
-      Data: 
-    - Name: 
-      Entry: 13
-      Data: 
-    - Name: 
-      Entry: 8
-      Data: 
-    - Name: 
-      Entry: 8
-      Data: 
-    - Name: 
-      Entry: 8
-      Data: 
-    - Name: 
-      Entry: 7
-      Data: 
-    - Name: $k
-      Entry: 1
-      Data: albatrossSounds
-    - Name: $v
-      Entry: 7
       Data: 49|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
-      Data: albatrossSounds
+      Data: condorSounds
     - Name: <UserType>k__BackingField
       Entry: 9
       Data: 29
@@ -890,7 +890,7 @@ MonoBehaviour:
     - Name: tooltip
       Entry: 1
       Data: List of sounds to play when the player finishes a course with a score
-        3 below par (randomised)
+        4 or below par (randomised)
     - Name: 
       Entry: 8
       Data: 
@@ -911,13 +911,13 @@ MonoBehaviour:
       Data: 
     - Name: $k
       Entry: 1
-      Data: eagleSounds
+      Data: albatrossSounds
     - Name: $v
       Entry: 7
       Data: 52|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
-      Data: eagleSounds
+      Data: albatrossSounds
     - Name: <UserType>k__BackingField
       Entry: 9
       Data: 29
@@ -948,7 +948,7 @@ MonoBehaviour:
     - Name: tooltip
       Entry: 1
       Data: List of sounds to play when the player finishes a course with a score
-        2 below par (randomised)
+        3 below par (randomised)
     - Name: 
       Entry: 8
       Data: 
@@ -969,13 +969,13 @@ MonoBehaviour:
       Data: 
     - Name: $k
       Entry: 1
-      Data: birdieSounds
+      Data: eagleSounds
     - Name: $v
       Entry: 7
       Data: 55|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
-      Data: birdieSounds
+      Data: eagleSounds
     - Name: <UserType>k__BackingField
       Entry: 9
       Data: 29
@@ -1006,7 +1006,7 @@ MonoBehaviour:
     - Name: tooltip
       Entry: 1
       Data: List of sounds to play when the player finishes a course with a score
-        1 below par (randomised)
+        2 below par (randomised)
     - Name: 
       Entry: 8
       Data: 
@@ -1027,13 +1027,13 @@ MonoBehaviour:
       Data: 
     - Name: $k
       Entry: 1
-      Data: parSounds
+      Data: birdieSounds
     - Name: $v
       Entry: 7
       Data: 58|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
-      Data: parSounds
+      Data: birdieSounds
     - Name: <UserType>k__BackingField
       Entry: 9
       Data: 29
@@ -1064,7 +1064,7 @@ MonoBehaviour:
     - Name: tooltip
       Entry: 1
       Data: List of sounds to play when the player finishes a course with a score
-        on par (randomised)
+        1 below par (randomised)
     - Name: 
       Entry: 8
       Data: 
@@ -1085,13 +1085,13 @@ MonoBehaviour:
       Data: 
     - Name: $k
       Entry: 1
-      Data: bogeySounds
+      Data: parSounds
     - Name: $v
       Entry: 7
       Data: 61|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
-      Data: bogeySounds
+      Data: parSounds
     - Name: <UserType>k__BackingField
       Entry: 9
       Data: 29
@@ -1122,7 +1122,7 @@ MonoBehaviour:
     - Name: tooltip
       Entry: 1
       Data: List of sounds to play when the player finishes a course with a score
-        1 above par (randomised)
+        on par (randomised)
     - Name: 
       Entry: 8
       Data: 
@@ -1143,13 +1143,13 @@ MonoBehaviour:
       Data: 
     - Name: $k
       Entry: 1
-      Data: doubleBogeySounds
+      Data: bogeySounds
     - Name: $v
       Entry: 7
       Data: 64|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
-      Data: doubleBogeySounds
+      Data: bogeySounds
     - Name: <UserType>k__BackingField
       Entry: 9
       Data: 29
@@ -1180,7 +1180,7 @@ MonoBehaviour:
     - Name: tooltip
       Entry: 1
       Data: List of sounds to play when the player finishes a course with a score
-        2 above par (randomised)
+        1 above par (randomised)
     - Name: 
       Entry: 8
       Data: 
@@ -1201,13 +1201,13 @@ MonoBehaviour:
       Data: 
     - Name: $k
       Entry: 1
-      Data: tripleBogeySounds
+      Data: doubleBogeySounds
     - Name: $v
       Entry: 7
       Data: 67|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
-      Data: tripleBogeySounds
+      Data: doubleBogeySounds
     - Name: <UserType>k__BackingField
       Entry: 9
       Data: 29
@@ -1238,6 +1238,64 @@ MonoBehaviour:
     - Name: tooltip
       Entry: 1
       Data: List of sounds to play when the player finishes a course with a score
+        2 above par (randomised)
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 13
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 7
+      Data: 
+    - Name: $k
+      Entry: 1
+      Data: tripleBogeySounds
+    - Name: $v
+      Entry: 7
+      Data: 70|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
+    - Name: <Name>k__BackingField
+      Entry: 1
+      Data: tripleBogeySounds
+    - Name: <UserType>k__BackingField
+      Entry: 9
+      Data: 29
+    - Name: <SystemType>k__BackingField
+      Entry: 9
+      Data: 29
+    - Name: <SyncMode>k__BackingField
+      Entry: 7
+      Data: System.Nullable`1[[UdonSharp.UdonSyncMode, UdonSharp.Runtime]], mscorlib
+    - Name: 
+      Entry: 6
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: <IsSerialized>k__BackingField
+      Entry: 5
+      Data: true
+    - Name: _fieldAttributes
+      Entry: 7
+      Data: 71|System.Collections.Generic.List`1[[System.Attribute, mscorlib]], mscorlib
+    - Name: 
+      Entry: 12
+      Data: 1
+    - Name: 
+      Entry: 7
+      Data: 72|UnityEngine.TooltipAttribute, UnityEngine.CoreModule
+    - Name: tooltip
+      Entry: 1
+      Data: List of sounds to play when the player finishes a course with a score
         3 above par (randomised)
     - Name: 
       Entry: 8
@@ -1262,13 +1320,13 @@ MonoBehaviour:
       Data: remoteAudioSourceID
     - Name: $v
       Entry: 7
-      Data: 70|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
+      Data: 73|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
       Data: remoteAudioSourceID
     - Name: <UserType>k__BackingField
       Entry: 7
-      Data: 71|System.RuntimeType, mscorlib
+      Data: 74|System.RuntimeType, mscorlib
     - Name: 
       Entry: 1
       Data: System.Int32, mscorlib
@@ -1277,7 +1335,7 @@ MonoBehaviour:
       Data: 
     - Name: <SystemType>k__BackingField
       Entry: 9
-      Data: 71
+      Data: 74
     - Name: <SyncMode>k__BackingField
       Entry: 7
       Data: System.Nullable`1[[UdonSharp.UdonSyncMode, UdonSharp.Runtime]], mscorlib
@@ -1292,7 +1350,7 @@ MonoBehaviour:
       Data: false
     - Name: _fieldAttributes
       Entry: 7
-      Data: 72|System.Collections.Generic.List`1[[System.Attribute, mscorlib]], mscorlib
+      Data: 75|System.Collections.Generic.List`1[[System.Attribute, mscorlib]], mscorlib
     - Name: 
       Entry: 12
       Data: 0
@@ -1316,13 +1374,13 @@ MonoBehaviour:
       Data: maxVolume
     - Name: $v
       Entry: 7
-      Data: 73|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
+      Data: 76|UdonSharp.Compiler.FieldDefinition, UdonSharp.Editor
     - Name: <Name>k__BackingField
       Entry: 1
       Data: maxVolume
     - Name: <UserType>k__BackingField
       Entry: 7
-      Data: 74|System.RuntimeType, mscorlib
+      Data: 77|System.RuntimeType, mscorlib
     - Name: 
       Entry: 1
       Data: System.Single, mscorlib
@@ -1331,7 +1389,7 @@ MonoBehaviour:
       Data: 
     - Name: <SystemType>k__BackingField
       Entry: 9
-      Data: 74
+      Data: 77
     - Name: <SyncMode>k__BackingField
       Entry: 7
       Data: System.Nullable`1[[UdonSharp.UdonSyncMode, UdonSharp.Runtime]], mscorlib
@@ -1346,7 +1404,7 @@ MonoBehaviour:
       Data: false
     - Name: _fieldAttributes
       Entry: 7
-      Data: 75|System.Collections.Generic.List`1[[System.Attribute, mscorlib]], mscorlib
+      Data: 78|System.Collections.Generic.List`1[[System.Attribute, mscorlib]], mscorlib
     - Name: 
       Entry: 12
       Data: 0
