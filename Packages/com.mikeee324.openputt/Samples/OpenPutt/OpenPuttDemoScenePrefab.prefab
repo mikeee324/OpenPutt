@@ -195628,7 +195628,7 @@ PrefabInstance:
     - target: {fileID: 6202910580894832666, guid: 8d04c31d90b6bb549af6cbb0e573b141,
         type: 3}
       propertyPath: floorColliders.Array.size
-      value: 9
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 6202910580894832666, guid: 8d04c31d90b6bb549af6cbb0e573b141,
         type: 3}
@@ -195664,15 +195664,10 @@ PrefabInstance:
         type: 3}
       propertyPath: floorColliders.Array.data[6]
       value: 
-      objectReference: {fileID: 1862644057001882045}
-    - target: {fileID: 6202910580894832666, guid: 8d04c31d90b6bb549af6cbb0e573b141,
-        type: 3}
-      propertyPath: floorColliders.Array.data[7]
-      value: 
       objectReference: {fileID: 5466997560688687522}
     - target: {fileID: 6202910580894832666, guid: 8d04c31d90b6bb549af6cbb0e573b141,
         type: 3}
-      propertyPath: floorColliders.Array.data[8]
+      propertyPath: floorColliders.Array.data[7]
       value: 
       objectReference: {fileID: 3707199902329331121}
     - target: {fileID: 6202910580894832667, guid: 8d04c31d90b6bb549af6cbb0e573b141,
@@ -201868,15 +201863,20 @@ PrefabInstance:
       propertyPath: _syncMethod
       value: 3
       objectReference: {fileID: 0}
-    - target: {fileID: 2992021056686927197, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
-        type: 3}
-      propertyPath: m_Layer
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 3124067880356965765, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
         type: 3}
       propertyPath: m_Enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7901249837619037646, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 510576473691701438, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
+        type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3202756216481232769, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
         type: 3}
@@ -201929,20 +201929,47 @@ PrefabInstance:
       propertyPath: toggleBallHolderRenderers
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7959062032027892554, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
+        type: 3}
+      propertyPath: collidersToIgnore.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7959062032027892554, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
+        type: 3}
+      propertyPath: collidersToIgnore.Array.data[0]
+      value: 
+      objectReference: {fileID: 5466997560688687522}
+    - target: {fileID: 7959062032027892554, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
+        type: 3}
+      propertyPath: collidersToIgnore.Array.data[1]
+      value: 
+      objectReference: {fileID: 6476659560900998477}
+    - target: {fileID: 7959062032027892554, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
+        type: 3}
+      propertyPath: collidersToIgnore.Array.data[2]
+      value: 
+      objectReference: {fileID: 5115267208503334674}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 2992021056686927197, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e, type: 3}
---- !u!64 &778138640125695382 stripped
-MeshCollider:
-  m_CorrespondingSourceObject: {fileID: 5046216524984282250, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
+--- !u!65 &6476659560900998477 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 7240353075577859266, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
     type: 3}
   m_PrefabInstance: {fileID: 5533591101645420828}
   m_PrefabAsset: {fileID: 0}
---- !u!65 &1862644057001882045 stripped
+--- !u!65 &5115267208503334674 stripped
 BoxCollider:
-  m_CorrespondingSourceObject: {fileID: 6130018321258547361, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
+  m_CorrespondingSourceObject: {fileID: 749289090881282930, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
+    type: 3}
+  m_PrefabInstance: {fileID: 5533591101645420828}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &778138640125695382 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 5046216524984282250, guid: 1bc059ad7b4dfe14f9e4a674f63ccb9e,
     type: 3}
   m_PrefabInstance: {fileID: 5533591101645420828}
   m_PrefabAsset: {fileID: 0}
