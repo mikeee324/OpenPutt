@@ -163,6 +163,7 @@ namespace dev.mikeee324.OpenPutt
         }
 
         //This is just to check if the player is in vr once.
+#if VRC_ENABLE_PLAYER_PERSISTENCE // SDK adds this define after its first compile in a new project
         public override void OnPlayerDataUpdated(VRCPlayerApi player, PlayerData.Info[] infos)
         {
             if (player != Networking.LocalPlayer) return;
@@ -170,6 +171,7 @@ namespace dev.mikeee324.OpenPutt
 
             UpdateCanvasScale();
         }
+#endif
 
         /// <summary>
         /// Called by OpenPuttBallCam whenever the ball camera is turned on or off
