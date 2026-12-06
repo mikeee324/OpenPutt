@@ -1,3 +1,39 @@
+1.0.0
+--------
+- New golf club types - Putter, woods, irons, wedges and a hybrid. Courses can choose which clubs are allowed
+- Club head angle now adds loft, backspin and sidespin. Backspin checks the ball up when it lands
+- Left/right hand swaps automatically depending on which hand picks up the club
+- Brand new UI for desktop, mobile and VR - Turn your palm to the sky in VR for quick options
+- Desktop camera and controls rewritten from scratch - Ball cam, picture-in-picture cam and gamepad support
+- New notifications and callouts for birdies, hole in ones and more
+- Scoreboard redesign with instructions for each platform
+- Practice mode - Replay courses you've already played (instance master can toggle it)
+- Skip a course by clicking while holding the shoulder ball pickup (or pressing B on desktop)
+- Driving ranges are now a course type with distance and target modes
+- New course widgets - Force/gravity zones, teleporters, spinners and moving steps
+- Ball physics and network sync reworked - Better on slopes, walls and moving parts, and sends less data
+- Setup Helper has a new layout and can check for updates
+- Sample prefabs for every course widget (OpenPutt > Import Samples)
+- Course Floor Objects are now Floor Colliders - Converts automatically, but check your courses still detect their floor
+- Hitting max score takes you off the course - Option to wait for the ball to stop first
+- Per course speed clamping - Removed the old global max hit speed setting
+- Event listeners reworked with new events and are set up automatically when you build
+- Optional buttons that spawn your club and ball for people who struggle with the shoulder pickups
+- Supports VRChat Auto Hold - Golf club auto hold is off by default
+- Ball/club colours are picked from your player name and clubs can be tinted
+- New course line shaders
+- Landing sounds for the golf ball
+- Hole in ones are detected from your actual hit count
+- InfoUI can show score and par
+- Extra credits text can be added to the scoreboard
+- Demo mode that turns off most network syncing
+- Shoulder pickups move around a lot less
+- Notifications show at the bottom of the screen on mobile
+- Pedestal asks you to confirm before fetching your ball while playing a course
+- Ball physics scales with ball size
+- Fixes a compile error when importing into a new project
+- Lots of bug fixes
+
 0.9.1
 --------
 - OpenPuttSync - Removes a couple settings
