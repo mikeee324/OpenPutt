@@ -41,6 +41,9 @@ namespace dev.mikeee324.OpenPutt
         [Tooltip("List of sounds to play when the player hits the ball (randomised on each hit)")]
         public AudioClip[] ballHitSounds;
 
+        [Tooltip("List of sounds to play when the ball lands after a flight (randomised). Leave empty to use the ball hit sounds")]
+        public AudioClip[] ballLandSounds;
+
         [Tooltip("List of sounds to play when the players ball gets reset (randomised)")]
         public AudioClip[] ballResetSounds;
 
@@ -108,6 +111,18 @@ namespace dev.mikeee324.OpenPutt
                 PlayRemoteSoundAtPosition(ballHitSounds.GetRandom(), at: position, maxRange: 2f, canInterrupt: true);
             else
                 PlayLocalSoundAtPosition(localBallHitSource, ballHitSounds.GetRandom(), at: position, canInterrupt: true);
+        }
+
+        public void PlayBallLandSoundAtPosition(Vector3 position, float atVolume = 1f, bool isRemote = false)
+        {
+            var sounds = Utilities.IsValid(ballLandSounds) && ballLandSounds.Length > 0 ? ballLandSounds : ballHitSounds;
+            if (!Utilities.IsValid(sounds) || sounds.Length == 0) return;
+
+            localBallHitSource.volume = (atVolume * maxVolume);
+            if (isRemote)
+                PlayRemoteSoundAtPosition(sounds.GetRandom(), at: position, maxRange: 2f, canInterrupt: true);
+            else
+                PlayLocalSoundAtPosition(localBallHitSource, sounds.GetRandom(), at: position, canInterrupt: true);
         }
 
         public void PlayBallHoleSoundAtPosition(int courseNumber, Vector3 position, bool isRemote = false)

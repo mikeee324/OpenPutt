@@ -1395,12 +1395,8 @@ MonoBehaviour:
   maxSpeedScale: {x: 1, y: 3, z: 3}
   hitAimDelaySeconds: 0
   minSecondsBetweenHits: 0.1
-  sideSpinMagnitudeCurve:
-    serializedVersion: 2
-    m_Curve: []
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
+  sideSpinDeadZone: 4
+  sideSpinFullAngle: 30
   sideSpinMultiplier: 1
   backspinMultiplier: 0.6
   loftSpeedFalloff:
@@ -2906,6 +2902,7 @@ MonoBehaviour:
   DropEventName: 
   ThrowVelocityBoostMinSpeed: 1
   ThrowVelocityBoostScale: 1
+  OutlineRenderers: []
   currentlyHeldBy: {fileID: 0}
   pickupable: 0
   proximity: 1
@@ -3040,6 +3037,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  positionTolerance: 0.01
   remoteUpdateSmoothTime: 0.02
   syncPositionAndRot: 1
   returnAfterDrop: 0
@@ -3052,6 +3050,7 @@ MonoBehaviour:
   syncDynamicRigidbody: 1
   originalPosition: {x: 0, y: 0, z: 0}
   grabOriginalPosOnStart: 1
+  currentOwnerHideOverride: 0
 --- !u!114 &7098108647146024545
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3853,6 +3852,7 @@ MonoBehaviour:
   DropEventName: 
   ThrowVelocityBoostMinSpeed: 1
   ThrowVelocityBoostScale: 2.5
+  OutlineRenderers: []
   currentlyHeldBy: {fileID: 0}
   pickupable: 0
   proximity: 2
@@ -3934,6 +3934,7 @@ MonoBehaviour:
   rollingSoundMaxVolume: 0.1
   rollingSoundPitchRange: {x: 0.8, y: 1.4}
   rollingSoundFade: 6
+  activeGravityZone: {fileID: 0}
 --- !u!114 &1722553624231066590
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3995,6 +3996,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  positionTolerance: 0.01
   remoteUpdateSmoothTime: 0.05
   syncPositionAndRot: 1
   returnAfterDrop: 0
@@ -4007,6 +4009,7 @@ MonoBehaviour:
   syncDynamicRigidbody: 0
   originalPosition: {x: 0, y: -99, z: 0}
   grabOriginalPosOnStart: 1
+  currentOwnerHideOverride: 0
 --- !u!114 &4358094215954323331
 MonoBehaviour:
   m_ObjectHideFlags: 0

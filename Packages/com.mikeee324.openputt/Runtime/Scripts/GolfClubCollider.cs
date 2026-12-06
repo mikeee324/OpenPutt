@@ -92,8 +92,12 @@ namespace dev.mikeee324.OpenPutt
         public float minSecondsBetweenHits = 0.1f;
 
         [OpenPuttFoldoutGroup("Settings")]
-        [Tooltip("Maps club face squareness to the ball's travel direction onto a side spin amount. Leave empty to use the built-in default curve.")]
-        public AnimationCurve sideSpinMagnitudeCurve;
+        [Range(0f, 20f), Tooltip("Face-to-path angle (degrees) that still flies straight, so players get some leeway before a hook or slice kicks in")]
+        public float sideSpinDeadZone = 4f;
+
+        [OpenPuttFoldoutGroup("Settings")]
+        [Range(5f, 90f), Tooltip("Face-to-path angle (degrees) that gives full side spin. Spin ramps up evenly from the dead zone to here")]
+        public float sideSpinFullAngle = 30f;
 
         [OpenPuttFoldoutGroup("Settings")]
         [Range(0f, 5f), Tooltip("Overall multiplier for how much side spin (hook/slice) is generated")]
@@ -289,17 +293,6 @@ namespace dev.mikeee324.OpenPutt
                 momentumLossByAngle.AddKey(1f, 1.0f);
                 momentumLossByAngle.preWrapMode = WrapMode.Clamp;
                 momentumLossByAngle.postWrapMode = WrapMode.Clamp;
-            }
-
-            if (!Utilities.IsValid(sideSpinMagnitudeCurve) || sideSpinMagnitudeCurve.length == 0)
-            {
-                sideSpinMagnitudeCurve = new AnimationCurve();
-                sideSpinMagnitudeCurve.AddKey(new Keyframe(0.0f, 1.0f, 0f, 0f)); // Club was 90 degrees or more off
-                sideSpinMagnitudeCurve.AddKey(new Keyframe(0.3f, 1.0f, 0f, 0f));
-                sideSpinMagnitudeCurve.AddKey(new Keyframe(0.7f, 0.4f));
-                sideSpinMagnitudeCurve.AddKey(new Keyframe(1.0f, 0.0f, 0f, 0f)); // Club is facing the ball exactly
-                sideSpinMagnitudeCurve.preWrapMode = WrapMode.Clamp;
-                sideSpinMagnitudeCurve.postWrapMode = WrapMode.Clamp;
             }
 
             if (!Utilities.IsValid(hitForceMultiplier) || hitForceMultiplier.length == 0)
@@ -716,6 +709,9 @@ namespace dev.mikeee324.OpenPutt
 
                 if (overrideClubDirection.sqrMagnitude > 0f)
                     faceDirection = overrideClubDirection.normalized;
+                // Desktop/mobile have no way to aim the face, so square it to the shot and the ball flies straight
+                else if (!usingLatchedHit)
+                    faceDirection = flatDirectionOfTravel;
 
                 if (faceDirection.sqrMagnitude > 0f)
                 {
@@ -746,14 +742,14 @@ namespace dev.mikeee324.OpenPutt
                     // Side spin
                     if (hasGravity && golfClub.ClubType != GolfClubType.Putter)
                     {
-                        // Determine the 'horizontal' swing path direction relative to gravity
-                        var swingPathHorizontalDirection = clubHeadVelocity.FlattenDirection(gravityUp).Sanitized();
-
-                        // More angle difference => Faster side spin
-                        var rawSpinMagnitude = sideSpinMagnitudeCurve.Evaluate(faceAngleDiffToDirection);
+                        // More angle past the dead zone => Faster side spin
+                        var faceToPathAngle = Vector3.Angle(faceDirection, flatDirectionOfTravel);
+                        var rawSpinMagnitude = Mathf.InverseLerp(sideSpinDeadZone, sideSpinFullAngle, faceToPathAngle);
                         var sideSpinSpeed = rawSpinMagnitude * velocityMagnitude * sideSpinMultiplier;
-                        var crossProduct = Vector3.Cross(swingPathHorizontalDirection, faceDirection);
-                        var sideSpinAxis = Vector3.Dot(crossProduct, gravityUp) < 0 ? gravityUp : -gravityUp;
+
+                        // Sign read against the ground both are flattened onto; axis stays on gravity as the curve happens in the air
+                        var crossProduct = Vector3.Cross(flatDirectionOfTravel, faceDirection);
+                        var sideSpinAxis = Vector3.Dot(crossProduct, surfaceUp) < 0 ? gravityUp : -gravityUp;
                         sideSpin = sideSpinAxis * sideSpinSpeed;
 
                         // Backspin from loft turns into lift so lofted shots float and land soft (independent of face angle)

@@ -176,6 +176,19 @@ namespace dev.mikeee324.OpenPutt
         public float snapSuspendUpwardFraction = 0.3f;
 
         [Space]
+        [OpenPuttFoldoutGroup("Ball Physics")]
+        [Range(0f, 2f), Tooltip("How hard spin grabs the ground when the ball lands from a flight, so backspin checks it up. Scaled by the floor's friction relative to the default drag. 0 = spin does nothing on landing")]
+        public float landingSpinGrip = 0.8f;
+
+        [OpenPuttFoldoutGroup("Ball Physics")]
+        [Range(0f, 1f), Tooltip("Share of the spin each landing uses up")]
+        public float landingSpinUsed = 0.7f;
+
+        [OpenPuttFoldoutGroup("Ball Physics")]
+        [Range(0f, 1f), Tooltip("Seconds in the air before touching down counts as a landing, so small hops off bumps don't use the spin")]
+        public float landingSpinMinAirTime = 0.15f;
+
+        [Space]
         [OpenPuttFoldoutGroup("Respawn Settings")]
         [Tooltip("Send the ball to its respawn position if it stops outside a course")]
         public bool respawnAutomatically = true;
@@ -1502,6 +1515,9 @@ namespace dev.mikeee324.OpenPutt
                 openPuttSync._SetGrounded(isGrounded);
             }
 
+            // Read before the grounded branch below resets timeFlying
+            var canPlayHitGroundSound = timeFlying > .5f && isGrounded;
+
             if (isGrounded)
             {
                 // sharedMaterial so we don't instantiate a PhysicMaterial copy on every ground collider we touch
@@ -1516,6 +1532,10 @@ namespace dev.mikeee324.OpenPutt
                 stepsOnGround += 1;
                 stepsInAir = 0;
                 stepsSinceGroundProbeHit = 0;
+
+                if (timeFlying >= landingSpinMinAirTime && landingSpinGrip > 0f && _currentSpin.sqrMagnitude > .0001f)
+                    ApplyLandingSpin(groundingHit);
+
                 timeFlying = 0;
 
                 if (velMagnitude > .01f)
@@ -1591,8 +1611,6 @@ namespace dev.mikeee324.OpenPutt
 
             lastGrounded = isGrounded;
 
-            var canPlayHitGroundSound = timeFlying > .5f && isGrounded;
-
             if (enableAirResistance)
             {
                 var vel = ballRigidbody.velocity.Sanitized();
@@ -1605,7 +1623,7 @@ namespace dev.mikeee324.OpenPutt
             {
                 var sfx = SfxController;
                 if (Utilities.IsValid(sfx))
-                    sfx.PlayBallHitSoundAtPosition(CurrentPosition, lastFrameVelocity.magnitude * VelocityToAudioScale * 0.6f); // Play a bounce sound but a bit quieter
+                    sfx.PlayBallLandSoundAtPosition(CurrentPosition, lastFrameVelocity.magnitude * VelocityToAudioScale * 0.6f); // Play a bounce sound but a bit quieter
             }
         }
 
@@ -1825,6 +1843,38 @@ namespace dev.mikeee324.OpenPutt
 
             var normal = hit.normal.Sanitized();
             return normal == Vector3.zero ? -gravityDirection : normal;
+        }
+
+        /// <summary>
+        /// Spin meeting the ground on landing. Only the part of the spin turning across the surface pushes,
+        /// so backspin checks the ball up while sidespin about a vertical axis does nothing on flat ground.
+        /// </summary>
+        private void ApplyLandingSpin(RaycastHit groundHit)
+        {
+            var normal = groundHit.normal.Sanitized();
+            if (normal == Vector3.zero) return;
+
+            // Floor friction is tuned as rolling drag, so it's read relative to the default; no material counts as default
+            var friction = lastKnownGroundFriction > 0f ? lastKnownGroundFriction : defaultBallDrag;
+            var gripScale = defaultBallDrag > 0f ? Mathf.Clamp(friction / defaultBallDrag, 0f, 4f) : 1f;
+
+            // Stored spin points opposite the physical spin axis, so normal x spin is the way contact friction pushes
+            var push = Vector3.Cross(normal, _currentSpin) * (landingSpinGrip * gripScale);
+
+            // Measured against the surface so a moving platform isn't treated as ground the ball slides across
+            var surfaceVelocity = Utilities.IsValid(groundHit.rigidbody) ? groundHit.rigidbody.GetPointVelocity(groundHit.point).Sanitized() : Vector3.zero;
+            var velocity = ballRigidbody.velocity;
+            var slideSpeed = Vector3.ProjectOnPlane(velocity - surfaceVelocity, normal).magnitude;
+
+            // Grip can stop the ball sliding but never fire it back the other way
+            if (push.sqrMagnitude > slideSpeed * slideSpeed)
+                push = push.normalized * slideSpeed;
+
+            ballRigidbody.velocity = (velocity + push).Sanitized();
+            _currentSpin *= 1f - landingSpinUsed;
+
+            if (DebugMode)
+                OpenPuttUtils.Log(this, $"Landing spin on '{(Utilities.IsValid(groundHit.collider) ? groundHit.collider.name : "?")}' push={push.magnitude:F2} slide={slideSpeed:F2} grip={gripScale:F2}");
         }
 
         /// Teleports leave the old surface frame behind, so probe along gravity until the ball touches ground again
