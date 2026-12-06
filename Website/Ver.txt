@@ -13,6 +13,14 @@
 - New course widgets - Force/gravity zones, teleporters, spinners and moving steps
 - Ball physics and network sync reworked - Better on slopes, walls and moving parts, and sends less data
 - Setup Helper has a new layout and can check for updates
+- Sample prefabs for every course widget (OpenPutt > Import Samples)
+- Course Floor Objects are now Floor Colliders - Converts automatically, but check your courses still detect their floor
+- Hitting max score takes you off the course - Option to wait for the ball to stop first
+- Per course speed clamping - Removed the old global max hit speed setting
+- Event listeners reworked with new events and are set up automatically when you build
+- Optional buttons that spawn your club and ball for people who struggle with the shoulder pickups
+- Supports VRChat Auto Hold - Golf club auto hold is off by default
+- Ball/club colours are picked from your player name and clubs can be tinted
 - Lots of bug fixes
 
 0.9.1
