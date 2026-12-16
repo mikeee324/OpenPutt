@@ -74,7 +74,7 @@ public class ScoreboardManagerEditor : Editor
         }
 
         if (manager.palette != null && GUILayout.Button("Apply Palette"))
-            ScoreboardPaletteRole.ApplyToScene(manager.palette);
+            OpenPuttPaletteRole.ApplyToScene(manager.palette);
 
         // Show default inspector property editor
         DrawDefaultInspector();

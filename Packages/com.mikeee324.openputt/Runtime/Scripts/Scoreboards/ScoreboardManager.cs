@@ -63,8 +63,8 @@ namespace dev.mikeee324.OpenPutt
         public string extraCreditsText = "";
 
         [OpenPuttFoldoutGroup("Settings")]
-        [Tooltip("Every colour the scoreboards use")]
-        public ScoreboardPalette palette;
+        [Tooltip("Every colour the scoreboards and HUD use")]
+        public OpenPuttPalette palette;
 
         [OpenPuttFoldoutGroup("Prefab References")]
         public GameObject rowPrefab;

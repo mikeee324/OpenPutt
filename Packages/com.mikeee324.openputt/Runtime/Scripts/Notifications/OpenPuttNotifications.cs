@@ -1,4 +1,4 @@
-using UdonSharp;
+﻿using UdonSharp;
 using UnityEngine;
 using VRC.SDK3.Persistence;
 using VRC.SDK3.Rendering;
@@ -380,6 +380,9 @@ namespace dev.mikeee324.OpenPutt
 
             // Pass the reference of this script so the box can tell us when it dies
             calloutScript.manager = this;
+
+            if (Utilities.IsValid(openPutt) && Utilities.IsValid(openPutt.scoreboardManager))
+                calloutScript.ApplyPalette(openPutt.scoreboardManager.palette);
 
             calloutScript.targetPos = GetTargetPos();
             

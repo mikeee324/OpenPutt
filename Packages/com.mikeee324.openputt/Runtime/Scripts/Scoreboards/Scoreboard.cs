@@ -103,6 +103,13 @@ namespace dev.mikeee324.OpenPutt
         public Button devModeTabBackground;
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
         public Button openPuttTabBackground;
+
+        /// <summary>
+        /// Tab icons/labels and the tab each sits on, filled by the palette in the editor
+        /// </summary>
+        [HideInInspector] public Graphic[] tabContent;
+        [HideInInspector] public Button[] tabContentOwner;
+
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
         public RectTransform leftTabsPanel;
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
@@ -784,6 +791,31 @@ namespace dev.mikeee324.OpenPutt
             SetSubTabColour(infoVRTabBackground, _currentInfoTab == ScoreboardInfoTab.VR ? selectedColour : defaultColour);
             SetSubTabColour(infoDesktopTabBackground, _currentInfoTab == ScoreboardInfoTab.Desktop ? selectedColour : defaultColour);
             SetSubTabColour(infoMobileTabBackground, _currentInfoTab == ScoreboardInfoTab.Mobile ? selectedColour : defaultColour);
+            UpdateTabContentColours();
+        }
+
+        /// <summary>
+        /// Icons and labels on a selected tab sit on primary, so they switch to onPrimary; the rest use onSurface.
+        /// </summary>
+        private void UpdateTabContentColours()
+        {
+            if (!Utilities.IsValid(tabContent) || !Utilities.IsValid(tabContentOwner) || !Utilities.IsValid(manager) || !Utilities.IsValid(manager.palette))
+                return;
+
+            var palette = manager.palette;
+            var count = Mathf.Min(tabContent.Length, tabContentOwner.Length);
+            for (var i = 0; i < count; i++)
+            {
+                var graphic = tabContent[i];
+                var owner = tabContentOwner[i];
+                if (!Utilities.IsValid(graphic) || !Utilities.IsValid(owner) || !Utilities.IsValid(owner.targetGraphic))
+                    continue;
+
+                var selected = owner.colors.normalColor.a > 0f && owner.targetGraphic.color == palette.primary;
+                var colour = selected ? palette.onPrimary : palette.onSurface;
+                if (graphic.color != colour)
+                    graphic.color = colour;
+            }
         }
 
         private void SetSubTabColour(Button tab, Color colour)

@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UdonSharp;
 using UnityEngine;
 using VRC.SDK3.Components;
@@ -57,6 +57,24 @@ namespace dev.mikeee324.OpenPutt
 
             if (_scaleTweenHandle != null)
                 _scaleTweenHandle.Kill();
+        }
+
+        /// <summary>
+        /// Callouts are spawned from a prefab at runtime, so they take their colours from the palette here instead of in the editor
+        /// </summary>
+        public void ApplyPalette(OpenPuttPalette palette)
+        {
+            if (!Utilities.IsValid(palette))
+                return;
+
+            if (Utilities.IsValid(calloutBackgroundImage))
+            {
+                calloutBackgroundImage.color = palette.surfaceVariant;
+                calloutBackgroundImage.material = palette.GetThemedMaterial(calloutBackgroundImage.material);
+            }
+
+            if (Utilities.IsValid(_calloutTextField))
+                _calloutTextField.color = palette.onSurfaceVariant;
         }
 
         public void SetCalloutText(string callText, AudioClip sound, Vector3 targetPosition, Vector3 startPosition, bool shiny = false)

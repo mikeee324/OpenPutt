@@ -19,7 +19,7 @@ public class ScoreboardPlayerColumn : UdonSharpBehaviour
 
     private Scoreboard scoreboard => scoreboardRow.scoreboard;
     private ScoreboardManager scoreboardManager => scoreboard.manager;
-    private ScoreboardPalette palette => scoreboardManager.palette;
+    private OpenPuttPalette palette => scoreboardManager.palette;
     private int rowIndex => scoreboardRow.CurrentPosition;
     private bool isEvenRow => rowIndex % 2 == 0;
     private Color RowBackground => isEvenRow ? palette.surfaceContainerHighest : palette.surfaceBright;

@@ -1,13 +1,14 @@
 using UdonSharp;
 using UnityEngine;
+using VRC.SDKBase;
 
 namespace dev.mikeee324.OpenPutt
 {
     /// <summary>
-    /// Every colour the scoreboards and HUD use, named by role. Static graphics are tagged with a ScoreboardPaletteRole and recoloured in the editor; score cells and tabs read these at runtime.
+    /// Every colour the scoreboards and HUD use, named by role. Static graphics are tagged with a OpenPuttPaletteRole and recoloured in the editor; score cells and tabs read these at runtime.
     /// </summary>
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
-    public class ScoreboardPalette : UdonSharpBehaviour
+    public class OpenPuttPalette : UdonSharpBehaviour
     {
         #region Public Settings
 
@@ -32,6 +33,12 @@ namespace dev.mikeee324.OpenPutt
 
         [OpenPuttFoldoutGroup("Surfaces"), Tooltip("Text and icons on any surface")]
         public Color onSurface = Color.white;
+
+        [OpenPuttFoldoutGroup("Surfaces"), Tooltip("Desktop/mobile HUD buttons and panels")]
+        public Color surfaceVariant = new Color(0.2627451f, 0.29803923f, 0.36862746f, 1f);
+
+        [OpenPuttFoldoutGroup("Surfaces"), Tooltip("Text and icons on the desktop/mobile HUD")]
+        public Color onSurfaceVariant = Color.white;
 
         [OpenPuttFoldoutGroup("Accents"), Tooltip("Selected tabs and the hole a player is currently playing")]
         public Color primary = new Color(0.36862746f, 0.5058824f, 0.6745098f, 1f);
@@ -96,11 +103,38 @@ namespace dev.mikeee324.OpenPutt
         [OpenPuttFoldoutGroup("Borders"), Tooltip("Rounded-rect UI materials whose border uses outlineVariant")]
         public Material[] outlineVariantMaterials;
 
+        /// <summary>
+        /// Package materials and the palette's themed copies of them, filled in the editor
+        /// </summary>
+        [HideInInspector] public Material[] themedMaterialSources;
+        [HideInInspector] public Material[] themedMaterials;
+
         [OpenPuttFoldoutGroup("Inverse"), Tooltip("Light-on-dark inverted elements like input fields")]
         public Color inverseSurface = Color.white;
 
         [OpenPuttFoldoutGroup("Inverse")]
         public Color inverseOnSurface = new Color(0.19607843f, 0.19607843f, 0.19607843f, 1f);
+
+        #endregion
+
+        #region Public API
+
+        /// <summary>
+        /// The palette's themed copy of a package material, or the material itself if it has none. For UI spawned at runtime.
+        /// </summary>
+        public Material GetThemedMaterial(Material source)
+        {
+            if (!Utilities.IsValid(source) || !Utilities.IsValid(themedMaterialSources) || !Utilities.IsValid(themedMaterials))
+                return source;
+
+            var count = Mathf.Min(themedMaterialSources.Length, themedMaterials.Length);
+            for (var i = 0; i < count; i++)
+            {
+                if (themedMaterialSources[i] == source && Utilities.IsValid(themedMaterials[i]))
+                    return themedMaterials[i];
+            }
+            return source;
+        }
 
         #endregion
 
@@ -113,7 +147,7 @@ namespace dev.mikeee324.OpenPutt
             UnityEditor.EditorApplication.delayCall += () =>
             {
                 if (this != null)
-                    ScoreboardPaletteRole.ApplyToScene(this);
+                    OpenPuttPaletteRole.ApplyToScene(this);
             };
         }
 
@@ -121,36 +155,38 @@ namespace dev.mikeee324.OpenPutt
 
         #region Helpers
 
-        public Color GetColour(ScoreboardPaletteColour role)
+        public Color GetColour(OpenPuttPaletteColour role)
         {
             switch (role)
             {
-                case ScoreboardPaletteColour.Surface: return surface;
-                case ScoreboardPaletteColour.SurfaceContainerLow: return surfaceContainerLow;
-                case ScoreboardPaletteColour.SurfaceContainer: return surfaceContainer;
-                case ScoreboardPaletteColour.SurfaceContainerHigh: return surfaceContainerHigh;
-                case ScoreboardPaletteColour.SurfaceContainerHighest: return surfaceContainerHighest;
-                case ScoreboardPaletteColour.SurfaceBright: return surfaceBright;
-                case ScoreboardPaletteColour.OnSurface: return onSurface;
-                case ScoreboardPaletteColour.Primary: return primary;
-                case ScoreboardPaletteColour.OnPrimary: return onPrimary;
-                case ScoreboardPaletteColour.Secondary: return secondary;
-                case ScoreboardPaletteColour.OnSecondary: return onSecondary;
-                case ScoreboardPaletteColour.Tertiary: return tertiary;
-                case ScoreboardPaletteColour.OnTertiary: return onTertiary;
-                case ScoreboardPaletteColour.Success: return success;
-                case ScoreboardPaletteColour.OnSuccess: return onSuccess;
-                case ScoreboardPaletteColour.Warning: return warning;
-                case ScoreboardPaletteColour.OnWarning: return onWarning;
-                case ScoreboardPaletteColour.Error: return error;
-                case ScoreboardPaletteColour.OnError: return onError;
-                case ScoreboardPaletteColour.InverseSurface: return inverseSurface;
-                case ScoreboardPaletteColour.InverseOnSurface: return inverseOnSurface;
-                case ScoreboardPaletteColour.SuccessContainer: return successContainer;
-                case ScoreboardPaletteColour.OnSuccessContainer: return onSuccessContainer;
-                case ScoreboardPaletteColour.Outline: return outline;
-                case ScoreboardPaletteColour.OutlineVariant: return outlineVariant;
-                case ScoreboardPaletteColour.Frame: return frame;
+                case OpenPuttPaletteColour.Surface: return surface;
+                case OpenPuttPaletteColour.SurfaceContainerLow: return surfaceContainerLow;
+                case OpenPuttPaletteColour.SurfaceContainer: return surfaceContainer;
+                case OpenPuttPaletteColour.SurfaceContainerHigh: return surfaceContainerHigh;
+                case OpenPuttPaletteColour.SurfaceContainerHighest: return surfaceContainerHighest;
+                case OpenPuttPaletteColour.SurfaceBright: return surfaceBright;
+                case OpenPuttPaletteColour.OnSurface: return onSurface;
+                case OpenPuttPaletteColour.Primary: return primary;
+                case OpenPuttPaletteColour.OnPrimary: return onPrimary;
+                case OpenPuttPaletteColour.Secondary: return secondary;
+                case OpenPuttPaletteColour.OnSecondary: return onSecondary;
+                case OpenPuttPaletteColour.Tertiary: return tertiary;
+                case OpenPuttPaletteColour.OnTertiary: return onTertiary;
+                case OpenPuttPaletteColour.Success: return success;
+                case OpenPuttPaletteColour.OnSuccess: return onSuccess;
+                case OpenPuttPaletteColour.Warning: return warning;
+                case OpenPuttPaletteColour.OnWarning: return onWarning;
+                case OpenPuttPaletteColour.Error: return error;
+                case OpenPuttPaletteColour.OnError: return onError;
+                case OpenPuttPaletteColour.InverseSurface: return inverseSurface;
+                case OpenPuttPaletteColour.InverseOnSurface: return inverseOnSurface;
+                case OpenPuttPaletteColour.SuccessContainer: return successContainer;
+                case OpenPuttPaletteColour.OnSuccessContainer: return onSuccessContainer;
+                case OpenPuttPaletteColour.Outline: return outline;
+                case OpenPuttPaletteColour.OutlineVariant: return outlineVariant;
+                case OpenPuttPaletteColour.Frame: return frame;
+                case OpenPuttPaletteColour.SurfaceVariant: return surfaceVariant;
+                case OpenPuttPaletteColour.OnSurfaceVariant: return onSurfaceVariant;
                 default: return Color.magenta;
             }
         }
