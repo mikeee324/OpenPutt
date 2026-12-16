@@ -19,8 +19,10 @@ public class ScoreboardPlayerColumn : UdonSharpBehaviour
 
     private Scoreboard scoreboard => scoreboardRow.scoreboard;
     private ScoreboardManager scoreboardManager => scoreboard.manager;
+    private ScoreboardPalette palette => scoreboardManager.palette;
     private int rowIndex => scoreboardRow.CurrentPosition;
     private bool isEvenRow => rowIndex % 2 == 0;
+    private Color RowBackground => isEvenRow ? palette.surfaceContainerHighest : palette.surfaceBright;
     private int columnIndex => transform.GetSiblingIndex();
     private OpenPutt openPutt => scoreboardManager.openPutt;
     private int col => columnIndex;
@@ -31,8 +33,8 @@ public class ScoreboardPlayerColumn : UdonSharpBehaviour
             return;
 
         SetText(player.Owner.displayName);
-        SetTextColour(scoreboardManager.text);
-        SetBackgroundColour(isEvenRow ? scoreboardManager.nameBackground1 : scoreboardManager.nameBackground2);
+        SetTextColour(palette.onSurface);
+        SetBackgroundColour(RowBackground);
     }
 
     private void UpdateTotalScoreColumn(PlayerManager player)
@@ -102,29 +104,29 @@ public class ScoreboardPlayerColumn : UdonSharpBehaviour
 
         if (playerIsAbovePar)
         {
-            SetTextColour(scoreboardManager.overParText);
-            SetBackgroundColour(scoreboardManager.overParBackground);
+            SetTextColour(palette.onError);
+            SetBackgroundColour(palette.error);
         }
         else if (playerIsBelowPar)
         {
-            SetTextColour(scoreboardManager.underParText);
-            SetBackgroundColour(scoreboardManager.underParBackground);
+            SetTextColour(palette.onSuccess);
+            SetBackgroundColour(palette.success);
         }
         else
         {
-            SetTextColour(scoreboardManager.text);
-            SetBackgroundColour(isEvenRow ? scoreboardManager.totalBackground1 : scoreboardManager.totalBackground2);
+            SetTextColour(palette.onSurface);
+            SetBackgroundColour(RowBackground);
         }
     }
 
     private void UpdateScoreColumn(PlayerManager player)
     {
-        var newBGColour = isEvenRow ? scoreboardManager.scoreBackground1 : scoreboardManager.scoreBackground2;
+        var newBGColour = RowBackground;
 
         if (!Utilities.IsValid(player))
         {
             SetText("-");
-            SetTextColour(scoreboardManager.text);
+            SetTextColour(palette.onSurface);
         }
         else
         {
@@ -188,8 +190,8 @@ public class ScoreboardPlayerColumn : UdonSharpBehaviour
 
             if (courseState == CourseState.Playing)
             {
-                SetTextColour(scoreboardManager.currentCourseText);
-                newBGColour = scoreboardManager.currentCourseBackground;
+                SetTextColour(palette.onPrimary);
+                newBGColour = palette.primary;
                 // If we are in slow update mode we can't display a score as it will not be up to date
                 if (player.Owner != Networking.LocalPlayer && openPutt.playerSyncType != PlayerSyncType.All)
                     SetText("-");
@@ -200,18 +202,18 @@ public class ScoreboardPlayerColumn : UdonSharpBehaviour
             }
             else if (playerIsAbovePar)
             {
-                SetTextColour(scoreboardManager.overParText);
-                newBGColour = scoreboardManager.overParBackground;
+                SetTextColour(palette.onError);
+                newBGColour = palette.error;
             }
             else if (playerIsBelowPar)
             {
-                SetTextColour(scoreboardManager.underParText);
-                newBGColour = scoreboardManager.underParBackground;
+                SetTextColour(palette.onSuccess);
+                newBGColour = palette.success;
             }
             else
             {
-                SetTextColour(scoreboardManager.onParText);
-                newBGColour = scoreboardManager.onParBackground;
+                SetTextColour(palette.onSuccessContainer);
+                newBGColour = palette.successContainer;
             }
         }
 
@@ -267,8 +269,8 @@ public class ScoreboardPlayerColumn : UdonSharpBehaviour
                             SetText($"{course.parScore}");
                     }
 
-                    SetTextColour(scoreboardManager.text);
-                    SetBackgroundColour(scoreboardManager.parBackground);
+                    SetTextColour(palette.onSurface);
+                    SetBackgroundColour(palette.surfaceContainer);
                 }
 
                 break;
@@ -294,8 +296,8 @@ public class ScoreboardPlayerColumn : UdonSharpBehaviour
                         SetText(newText);
                     }
 
-                    SetTextColour(scoreboardManager.text);
-                    SetBackgroundColour(scoreboardManager.headerBackground);
+                    SetTextColour(palette.onSurface);
+                    SetBackgroundColour(palette.surfaceContainerLow);
                 }
 
                 break;

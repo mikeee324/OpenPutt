@@ -36,6 +36,13 @@ public class ScoreboardBuildProcessor : IProcessSceneWithReport
         scoreboards.AddRange(openPutt.scoreboardManager.scoreboards);
         scoreboards.AddRange(openPutt.scoreboardManager.staticScoreboards);
 
+        var manager = openPutt.scoreboardManager;
+        if (manager.palette == null)
+            manager.palette = manager.GetComponent<ScoreboardPalette>();
+        if (manager.palette == null)
+            manager.palette = UdonSharpEditor.UdonSharpUndo.AddComponent<ScoreboardPalette>(manager.gameObject);
+        ScoreboardPaletteRole.ApplyToScene(manager.palette);
+
         if (ShouldBuildScoreboards(openPutt.scoreboardManager, scoreboards))
         {
             BuildScoreboards(openPutt.scoreboardManager, scoreboards);

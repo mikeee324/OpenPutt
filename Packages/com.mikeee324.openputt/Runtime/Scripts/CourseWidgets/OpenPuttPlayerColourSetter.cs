@@ -61,6 +61,8 @@ namespace dev.mikeee324.OpenPutt
         /// <param name="colour">The colour to apply to each renderer.</param>
         private void ApplyColourToMeshes(Color colour)
         {
+            if (meshesToColour == null) return;
+
             if (propertyBlock == null)
                 propertyBlock = new MaterialPropertyBlock();
 
@@ -82,6 +84,14 @@ namespace dev.mikeee324.OpenPutt
         private void Start()
         {
             ApplyColourToMeshes(ballColour);
+            DisableInteractive = !enableInteract;
+        }
+
+        public override void Interact()
+        {
+            if (!enableInteract) return;
+
+            SetColour();
         }
 
         private void OnTriggerEnter(Collider other)

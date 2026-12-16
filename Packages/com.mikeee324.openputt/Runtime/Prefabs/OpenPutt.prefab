@@ -1537,6 +1537,8 @@ GameObject:
   - component: {fileID: 6463148239298476186}
   - component: {fileID: 8404226809006343142}
   - component: {fileID: 1044367484047784076}
+  - component: {fileID: 7313104477781259001}
+  - component: {fileID: 7313104477781259002}
   m_Layer: 0
   m_Name: ScoreboardManager
   m_TagString: Untagged
@@ -1601,23 +1603,7 @@ MonoBehaviour:
   numberOfPlayersToDisplay: 12
   hideInactivePlayers: 1
   extraCreditsText: 
-  headerBackground: {r: 0.23137255, g: 0.25882354, b: 0.32156864, a: 1}
-  parBackground: {r: 0.2627451, g: 0.29803923, b: 0.36862746, a: 1}
-  nameBackground1: {r: 0.33333334, g: 0.3764706, b: 0.4627451, a: 1}
-  scoreBackground1: {r: 0.33333334, g: 0.3764706, b: 0.4627451, a: 1}
-  totalBackground1: {r: 0.33333334, g: 0.3764706, b: 0.4627451, a: 1}
-  nameBackground2: {r: 0.3647059, g: 0.41568628, b: 0.50980395, a: 1}
-  scoreBackground2: {r: 0.3647059, g: 0.41568628, b: 0.50980395, a: 1}
-  totalBackground2: {r: 0.3647059, g: 0.41568628, b: 0.50980395, a: 1}
-  currentCourseBackground: {r: 0.36862746, g: 0.5058824, b: 0.6745098, a: 1}
-  underParBackground: {r: 0.6392157, g: 0.74509805, b: 0.54901963, a: 1}
-  onParBackground: {r: 0.6392157, g: 0.74509805, b: 0.54901963, a: 1}
-  overParBackground: {r: 0.7490196, g: 0.38039216, b: 0.41568628, a: 1}
-  text: {r: 1, g: 1, b: 1, a: 1}
-  currentCourseText: {r: 1, g: 1, b: 1, a: 1}
-  underParText: {r: 1, g: 1, b: 1, a: 1}
-  onParText: {r: 1, g: 1, b: 1, a: 1}
-  overParText: {r: 1, g: 1, b: 1, a: 1}
+  palette: {fileID: 7313104477781259001}
   rowPrefab: {fileID: 6854239977690447805, guid: a91348cdfcf1d7d408f064c6bb7235e1,
     type: 3}
   colPrefab: {fileID: 2486962986696755445, guid: 79eb9f8154b16f944919181b56d6cc3f,
@@ -1647,6 +1633,71 @@ MonoBehaviour:
   serializedProgramAsset: {fileID: 11400000, guid: f45b40d4dc0eb304f935a39d1e3938f9,
     type: 2}
   programSource: {fileID: 11400000, guid: 02e4d53ad6f64ae498a77c155f3060c0, type: 2}
+  serializedPublicVariablesBytesString: Ai8AAAAAATIAAABWAFIAQwAuAFUAZABvAG4ALgBDAG8AbQBtAG8AbgAuAFUAZABvAG4AVgBhAHIAaQBhAGIAbABlAFQAYQBiAGwAZQAsACAAVgBSAEMALgBVAGQAbwBuAC4AQwBvAG0AbQBvAG4AAAAAAAYBAAAAAAAAACcBBAAAAHQAeQBwAGUAAWgAAABTAHkAcwB0AGUAbQAuAEMAbwBsAGwAZQBjAHQAaQBvAG4AcwAuAEcAZQBuAGUAcgBpAGMALgBMAGkAcwB0AGAAMQBbAFsAVgBSAEMALgBVAGQAbwBuAC4AQwBvAG0AbQBvAG4ALgBJAG4AdABlAHIAZgBhAGMAZQBzAC4ASQBVAGQAbwBuAFYAYQByAGkAYQBiAGwAZQAsACAAVgBSAEMALgBVAGQAbwBuAC4AQwBvAG0AbQBvAG4AXQBdACwAIABtAHMAYwBvAHIAbABpAGIAAQEJAAAAVgBhAHIAaQBhAGIAbABlAHMALwEAAAABaAAAAFMAeQBzAHQAZQBtAC4AQwBvAGwAbABlAGMAdABpAG8AbgBzAC4ARwBlAG4AZQByAGkAYwAuAEwAaQBzAHQAYAAxAFsAWwBWAFIAQwAuAFUAZABvAG4ALgBDAG8AbQBtAG8AbgAuAEkAbgB0AGUAcgBmAGEAYwBlAHMALgBJAFUAZABvAG4AVgBhAHIAaQBhAGIAbABlACwAIABWAFIAQwAuAFUAZABvAG4ALgBDAG8AbQBtAG8AbgBdAF0ALAAgAG0AcwBjAG8AcgBsAGkAYgABAAAABgEAAAAAAAAAAi8CAAAAAUkAAABWAFIAQwAuAFUAZABvAG4ALgBDAG8AbQBtAG8AbgAuAFUAZABvAG4AVgBhAHIAaQBhAGIAbABlAGAAMQBbAFsAUwB5AHMAdABlAG0ALgBJAG4AdAAzADIALAAgAG0AcwBjAG8AcgBsAGkAYgBdAF0ALAAgAFYAUgBDAC4AVQBkAG8AbgAuAEMAbwBtAG0AbwBuAAIAAAAGAgAAAAAAAAAnAQQAAAB0AHkAcABlAAEXAAAAUwB5AHMAdABlAG0ALgBTAHQAcgBpAG4AZwAsACAAbQBzAGMAbwByAGwAaQBiACcBCgAAAFMAeQBtAGIAbwBsAE4AYQBtAGUAAR8AAABfAF8AXwBVAGQAbwBuAFMAaABhAHIAcABCAGUAaABhAHYAaQBvAHUAcgBWAGUAcgBzAGkAbwBuAF8AXwBfACcBBAAAAHQAeQBwAGUAARYAAABTAHkAcwB0AGUAbQAuAEkAbgB0ADMAMgAsACAAbQBzAGMAbwByAGwAaQBiABcBBQAAAFYAYQBsAHUAZQACAAAABwUHBQcF
+  publicVariablesUnityEngineObjects: []
+  publicVariablesSerializationDataFormat: 0
+--- !u!114 &7313104477781259001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3204826996619630221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24b843935ae34d8d9364a46fbcf7e9cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  serializationData:
+    SerializedFormat: 2
+    SerializedBytes: 
+    ReferencedUnityObjects: []
+    SerializedBytesString: 
+    Prefab: {fileID: 0}
+    PrefabModificationsReferencedUnityObjects: []
+    PrefabModifications: []
+    SerializationNodes: []
+  _udonSharpBackingUdonBehaviour: {fileID: 7313104477781259002}
+  frameMaterials:
+  - {fileID: 2100000, guid: 3a5177985499d5e4685f6e13b18fed79, type: 2}
+  outlineMaterials:
+  - {fileID: 2100000, guid: 2b7bb7fe4c97485e99560a57828c835c, type: 2}
+  - {fileID: 2100000, guid: 9c4a1f2d63b8471e8a5d0c7f4e2b9d18, type: 2}
+  - {fileID: 2100000, guid: 3bd4ef0d95d06454e8cb7b3d1ace004f, type: 2}
+  - {fileID: 2100000, guid: b91bd90079cf4d4f9ee3157b22364ba5, type: 2}
+  - {fileID: 2100000, guid: cc260952bec64e11a37fa912379dd26f, type: 2}
+  - {fileID: 2100000, guid: 6883640d2b0d4e5e9715cb03b6fb53cf, type: 2}
+  - {fileID: 2100000, guid: fdf831d6e3e6dc84eaf5a670806219bb, type: 2}
+  - {fileID: 2100000, guid: 996becb4d908dd249874d1946a6fdeca, type: 2}
+  - {fileID: 2100000, guid: b2d4f68102c3537f9e45d7f108ba2c63, type: 2}
+  outlineVariantMaterials:
+  - {fileID: 2100000, guid: d4f61803249575afb067f91320dc4e85, type: 2}
+  - {fileID: 2100000, guid: a1c3e57091b2426f8d34c6e0f7a91b52, type: 2}
+  - {fileID: 2100000, guid: e50729143a5686bfc178fa2431ed5f96, type: 2}
+  - {fileID: 2100000, guid: c3e5079213d4648faf56e80219cb3d74, type: 2}
+  - {fileID: 2100000, guid: f7b0d24e91a3486c9d5e83f1c0a67b24, type: 2}
+--- !u!114 &7313104477781259002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3204826996619630221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45115577ef41a5b4ca741ed302693907, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  interactTextPlacement: {fileID: 0}
+  interactText: Use
+  interactTextGO: {fileID: 0}
+  proximity: 2
+  SynchronizePosition: 0
+  AllowCollisionOwnershipTransfer: 0
+  Reliable: 0
+  _syncMethod: 0
+  serializedProgramAsset: {fileID: 0}
+  programSource: {fileID: 11400000, guid: 65c4a1ab4a74441c8a9112715d68aa05, type: 2}
   serializedPublicVariablesBytesString: Ai8AAAAAATIAAABWAFIAQwAuAFUAZABvAG4ALgBDAG8AbQBtAG8AbgAuAFUAZABvAG4AVgBhAHIAaQBhAGIAbABlAFQAYQBiAGwAZQAsACAAVgBSAEMALgBVAGQAbwBuAC4AQwBvAG0AbQBvAG4AAAAAAAYBAAAAAAAAACcBBAAAAHQAeQBwAGUAAWgAAABTAHkAcwB0AGUAbQAuAEMAbwBsAGwAZQBjAHQAaQBvAG4AcwAuAEcAZQBuAGUAcgBpAGMALgBMAGkAcwB0AGAAMQBbAFsAVgBSAEMALgBVAGQAbwBuAC4AQwBvAG0AbQBvAG4ALgBJAG4AdABlAHIAZgBhAGMAZQBzAC4ASQBVAGQAbwBuAFYAYQByAGkAYQBiAGwAZQAsACAAVgBSAEMALgBVAGQAbwBuAC4AQwBvAG0AbQBvAG4AXQBdACwAIABtAHMAYwBvAHIAbABpAGIAAQEJAAAAVgBhAHIAaQBhAGIAbABlAHMALwEAAAABaAAAAFMAeQBzAHQAZQBtAC4AQwBvAGwAbABlAGMAdABpAG8AbgBzAC4ARwBlAG4AZQByAGkAYwAuAEwAaQBzAHQAYAAxAFsAWwBWAFIAQwAuAFUAZABvAG4ALgBDAG8AbQBtAG8AbgAuAEkAbgB0AGUAcgBmAGEAYwBlAHMALgBJAFUAZABvAG4AVgBhAHIAaQBhAGIAbABlACwAIABWAFIAQwAuAFUAZABvAG4ALgBDAG8AbQBtAG8AbgBdAF0ALAAgAG0AcwBjAG8AcgBsAGkAYgABAAAABgEAAAAAAAAAAi8CAAAAAUkAAABWAFIAQwAuAFUAZABvAG4ALgBDAG8AbQBtAG8AbgAuAFUAZABvAG4AVgBhAHIAaQBhAGIAbABlAGAAMQBbAFsAUwB5AHMAdABlAG0ALgBJAG4AdAAzADIALAAgAG0AcwBjAG8AcgBsAGkAYgBdAF0ALAAgAFYAUgBDAC4AVQBkAG8AbgAuAEMAbwBtAG0AbwBuAAIAAAAGAgAAAAAAAAAnAQQAAAB0AHkAcABlAAEXAAAAUwB5AHMAdABlAG0ALgBTAHQAcgBpAG4AZwAsACAAbQBzAGMAbwByAGwAaQBiACcBCgAAAFMAeQBtAGIAbwBsAE4AYQBtAGUAAR8AAABfAF8AXwBVAGQAbwBuAFMAaABhAHIAcABCAGUAaABhAHYAaQBvAHUAcgBWAGUAcgBzAGkAbwBuAF8AXwBfACcBBAAAAHQAeQBwAGUAARYAAABTAHkAcwB0AGUAbQAuAEkAbgB0ADMAMgAsACAAbQBzAGMAbwByAGwAaQBiABcBBQAAAFYAYQBsAHUAZQACAAAABwUHBQcF
   publicVariablesUnityEngineObjects: []
   publicVariablesSerializationDataFormat: 0

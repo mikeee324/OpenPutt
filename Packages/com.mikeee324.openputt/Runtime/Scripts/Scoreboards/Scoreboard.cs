@@ -205,12 +205,6 @@ namespace dev.mikeee324.OpenPutt
         private ScoreboardView _currentScoreboardView = ScoreboardView.Settings;
         private ScoreboardInfoTab _currentInfoTab = ScoreboardInfoTab.Desktop;
 
-        // The background colours the info tabs are given in the editor, captured before we ever recolour them
-        private bool infoTabDefaultsCaptured;
-        private Color infoVRTabDefaultColour;
-        private Color infoDesktopTabDefaultColour;
-        private Color infoMobileTabDefaultColour;
-
         public int NumberOfColumns => Utilities.IsValid(manager) && Utilities.IsValid(manager.openPutt) ? manager.openPutt.courses.Length + 2 : 0;
 
         [HideInInspector]
@@ -777,38 +771,19 @@ namespace dev.mikeee324.OpenPutt
         }
 
         /// <summary>
-        /// Recolours the VR/Desktop/Mobile instructions tabs: the selected one takes the Scoreboard header button's colour, the rest keep their editor background.
+        /// Recolours the VR/Desktop/Mobile instructions tabs from the palette: selected = primary, the rest = surfaceContainerHigh.
         /// </summary>
         public void UpdateInfoTabColours()
         {
-            CaptureInfoTabDefaultColours();
-
-            // Selected tab matches the "Scoreboard" button in the header
-            var selectedColour = Utilities.IsValid(scoreboardTabBackground) && Utilities.IsValid(scoreboardTabBackground.targetGraphic)
-                ? scoreboardTabBackground.targetGraphic.color
-                : Color.white;
-
-            SetSubTabColour(infoVRTabBackground, _currentInfoTab == ScoreboardInfoTab.VR ? selectedColour : infoVRTabDefaultColour);
-            SetSubTabColour(infoDesktopTabBackground, _currentInfoTab == ScoreboardInfoTab.Desktop ? selectedColour : infoDesktopTabDefaultColour);
-            SetSubTabColour(infoMobileTabBackground, _currentInfoTab == ScoreboardInfoTab.Mobile ? selectedColour : infoMobileTabDefaultColour);
-        }
-
-        /// <summary>
-        /// Remembers the background colour each info tab was given in the editor so we can restore it when the tab is deselected
-        /// </summary>
-        private void CaptureInfoTabDefaultColours()
-        {
-            if (infoTabDefaultsCaptured)
+            if (!Utilities.IsValid(manager) || !Utilities.IsValid(manager.palette))
                 return;
 
-            if (Utilities.IsValid(infoVRTabBackground) && Utilities.IsValid(infoVRTabBackground.targetGraphic))
-                infoVRTabDefaultColour = infoVRTabBackground.targetGraphic.color;
-            if (Utilities.IsValid(infoDesktopTabBackground) && Utilities.IsValid(infoDesktopTabBackground.targetGraphic))
-                infoDesktopTabDefaultColour = infoDesktopTabBackground.targetGraphic.color;
-            if (Utilities.IsValid(infoMobileTabBackground) && Utilities.IsValid(infoMobileTabBackground.targetGraphic))
-                infoMobileTabDefaultColour = infoMobileTabBackground.targetGraphic.color;
+            var selectedColour = manager.palette.primary;
+            var defaultColour = manager.palette.surfaceContainerHigh;
 
-            infoTabDefaultsCaptured = true;
+            SetSubTabColour(infoVRTabBackground, _currentInfoTab == ScoreboardInfoTab.VR ? selectedColour : defaultColour);
+            SetSubTabColour(infoDesktopTabBackground, _currentInfoTab == ScoreboardInfoTab.Desktop ? selectedColour : defaultColour);
+            SetSubTabColour(infoMobileTabBackground, _currentInfoTab == ScoreboardInfoTab.Mobile ? selectedColour : defaultColour);
         }
 
         private void SetSubTabColour(Button tab, Color colour)

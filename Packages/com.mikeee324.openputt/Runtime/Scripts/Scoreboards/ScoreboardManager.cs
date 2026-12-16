@@ -62,48 +62,9 @@ namespace dev.mikeee324.OpenPutt
         [TextArea]
         public string extraCreditsText = "";
 
-        [OpenPuttFoldoutGroup("Background Colours")]
-        public Color headerBackground = Color.black;
-        [OpenPuttFoldoutGroup("Background Colours")]
-        public Color parBackground = Color.black;
-
-        [Space, OpenPuttFoldoutGroup("Background Colours")]
-        public Color nameBackground1 = Color.black;
-
-        [OpenPuttFoldoutGroup("Background Colours")]
-        public Color scoreBackground1 = Color.black;
-        [OpenPuttFoldoutGroup("Background Colours")]
-        public Color totalBackground1 = Color.black;
-
-        [Space, OpenPuttFoldoutGroup("Background Colours")]
-        public Color nameBackground2 = Color.black;
-
-        [OpenPuttFoldoutGroup("Background Colours")]
-        public Color scoreBackground2 = Color.black;
-        [OpenPuttFoldoutGroup("Background Colours")]
-        public Color totalBackground2 = Color.black;
-
-        [Space, OpenPuttFoldoutGroup("Background Colours")]
-        public Color currentCourseBackground = Color.black;
-
-        [OpenPuttFoldoutGroup("Background Colours")]
-        public Color underParBackground = Color.green;
-        [OpenPuttFoldoutGroup("Background Colours")]
-        public Color onParBackground = Color.green;
-        [OpenPuttFoldoutGroup("Background Colours")]
-        public Color overParBackground = Color.red;
-
-        [OpenPuttFoldoutGroup("Text Colours")]
-        public Color text = Color.white;
-
-        [OpenPuttFoldoutGroup("Text Colours")]
-        public Color currentCourseText = Color.white;
-        [OpenPuttFoldoutGroup("Text Colours")]
-        public Color underParText = Color.white;
-        [OpenPuttFoldoutGroup("Text Colours")]
-        public Color onParText = Color.white;
-        [OpenPuttFoldoutGroup("Text Colours")]
-        public Color overParText = Color.white;
+        [OpenPuttFoldoutGroup("Settings")]
+        [Tooltip("Every colour the scoreboards use")]
+        public ScoreboardPalette palette;
 
         [OpenPuttFoldoutGroup("Prefab References")]
         public GameObject rowPrefab;
