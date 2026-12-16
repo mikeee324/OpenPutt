@@ -38,9 +38,13 @@ public class ScoreboardBuildProcessor : IProcessSceneWithReport
 
         var manager = openPutt.scoreboardManager;
         if (manager.palette == null)
-            manager.palette = manager.GetComponent<OpenPuttPalette>();
+            manager.palette = openPutt.GetComponentInChildren<OpenPuttPalette>(true);
         if (manager.palette == null)
-            manager.palette = UdonSharpEditor.UdonSharpUndo.AddComponent<OpenPuttPalette>(manager.gameObject);
+        {
+            var paletteObject = new GameObject("Palette");
+            paletteObject.transform.SetParent(openPutt.transform, false);
+            manager.palette = UdonSharpEditor.UdonSharpUndo.AddComponent<OpenPuttPalette>(paletteObject);
+        }
         OpenPuttPaletteRole.ApplyToScene(manager.palette);
 
         if (ShouldBuildScoreboards(openPutt.scoreboardManager, scoreboards))

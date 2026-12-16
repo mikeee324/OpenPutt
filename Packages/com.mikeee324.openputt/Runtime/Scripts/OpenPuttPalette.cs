@@ -12,7 +12,7 @@ namespace dev.mikeee324.OpenPutt
     {
         #region Public Settings
 
-        [OpenPuttDescription("The colour palette for the scoreboards and the desktop/mobile HUD. Changes are pushed to every tagged graphic in the scene straight away, and again on build.")]
+        [OpenPuttDescription("The colour palette for the scoreboards and the desktop/mobile HUD. Changes are not applied straight away. Press Apply Palette To Scene to see them; they are also applied automatically when the world is built.")]
         [OpenPuttFoldoutGroup("Surfaces"), Tooltip("Base background of the whole board, scroll areas and slider tracks")]
         public Color surface = new Color(0.18039216f, 0.20392157f, 0.2509804f, 1f);
 
@@ -139,20 +139,6 @@ namespace dev.mikeee324.OpenPutt
         #endregion
 
 #if !COMPILER_UDONSHARP && UNITY_EDITOR
-        #region Unity Events
-
-        private void OnValidate()
-        {
-            // Graphics can't be touched during OnValidate
-            UnityEditor.EditorApplication.delayCall += () =>
-            {
-                if (this != null)
-                    OpenPuttPaletteRole.ApplyToScene(this);
-            };
-        }
-
-        #endregion
-
         #region Helpers
 
         public Color GetColour(OpenPuttPaletteColour role)

@@ -282,18 +282,6 @@ namespace dev.mikeee324.OpenPutt
             graphic.color = newColour;
             UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(graphic);
         }
-
-        private void OnValidate()
-        {
-            UnityEditor.EditorApplication.delayCall += () =>
-            {
-                if (this == null)
-                    return;
-                var manager = FindObjectOfType<ScoreboardManager>();
-                if (manager != null && manager.palette != null)
-                    Apply(manager.palette);
-            };
-        }
 #endif
     }
 }
