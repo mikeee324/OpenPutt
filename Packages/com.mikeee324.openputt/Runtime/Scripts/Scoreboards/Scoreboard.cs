@@ -103,6 +103,13 @@ namespace dev.mikeee324.OpenPutt
         public Button devModeTabBackground;
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
         public Button openPuttTabBackground;
+
+        /// <summary>
+        /// Tab icons/labels and the tab each sits on, filled by the palette in the editor
+        /// </summary>
+        [HideInInspector] public Graphic[] tabContent;
+        [HideInInspector] public Button[] tabContentOwner;
+
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
         public RectTransform leftTabsPanel;
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
@@ -204,12 +211,6 @@ namespace dev.mikeee324.OpenPutt
         private float totalHeightOfScrollViewport;
         private ScoreboardView _currentScoreboardView = ScoreboardView.Settings;
         private ScoreboardInfoTab _currentInfoTab = ScoreboardInfoTab.Desktop;
-
-        // The background colours the info tabs are given in the editor, captured before we ever recolour them
-        private bool infoTabDefaultsCaptured;
-        private Color infoVRTabDefaultColour;
-        private Color infoDesktopTabDefaultColour;
-        private Color infoMobileTabDefaultColour;
 
         public int NumberOfColumns => Utilities.IsValid(manager) && Utilities.IsValid(manager.openPutt) ? manager.openPutt.courses.Length + 2 : 0;
 
@@ -777,38 +778,44 @@ namespace dev.mikeee324.OpenPutt
         }
 
         /// <summary>
-        /// Recolours the VR/Desktop/Mobile instructions tabs: the selected one takes the Scoreboard header button's colour, the rest keep their editor background.
+        /// Recolours the VR/Desktop/Mobile instructions tabs from the palette: selected = primary, the rest = surfaceContainerHigh.
         /// </summary>
         public void UpdateInfoTabColours()
         {
-            CaptureInfoTabDefaultColours();
+            if (!Utilities.IsValid(manager) || !Utilities.IsValid(manager.palette))
+                return;
 
-            // Selected tab matches the "Scoreboard" button in the header
-            var selectedColour = Utilities.IsValid(scoreboardTabBackground) && Utilities.IsValid(scoreboardTabBackground.targetGraphic)
-                ? scoreboardTabBackground.targetGraphic.color
-                : Color.white;
+            var selectedColour = manager.palette.primary;
+            var defaultColour = manager.palette.surfaceContainerHigh;
 
-            SetSubTabColour(infoVRTabBackground, _currentInfoTab == ScoreboardInfoTab.VR ? selectedColour : infoVRTabDefaultColour);
-            SetSubTabColour(infoDesktopTabBackground, _currentInfoTab == ScoreboardInfoTab.Desktop ? selectedColour : infoDesktopTabDefaultColour);
-            SetSubTabColour(infoMobileTabBackground, _currentInfoTab == ScoreboardInfoTab.Mobile ? selectedColour : infoMobileTabDefaultColour);
+            SetSubTabColour(infoVRTabBackground, _currentInfoTab == ScoreboardInfoTab.VR ? selectedColour : defaultColour);
+            SetSubTabColour(infoDesktopTabBackground, _currentInfoTab == ScoreboardInfoTab.Desktop ? selectedColour : defaultColour);
+            SetSubTabColour(infoMobileTabBackground, _currentInfoTab == ScoreboardInfoTab.Mobile ? selectedColour : defaultColour);
+            UpdateTabContentColours();
         }
 
         /// <summary>
-        /// Remembers the background colour each info tab was given in the editor so we can restore it when the tab is deselected
+        /// Icons and labels on a selected tab sit on primary, so they switch to onPrimary; the rest use onSurface.
         /// </summary>
-        private void CaptureInfoTabDefaultColours()
+        private void UpdateTabContentColours()
         {
-            if (infoTabDefaultsCaptured)
+            if (!Utilities.IsValid(tabContent) || !Utilities.IsValid(tabContentOwner) || !Utilities.IsValid(manager) || !Utilities.IsValid(manager.palette))
                 return;
 
-            if (Utilities.IsValid(infoVRTabBackground) && Utilities.IsValid(infoVRTabBackground.targetGraphic))
-                infoVRTabDefaultColour = infoVRTabBackground.targetGraphic.color;
-            if (Utilities.IsValid(infoDesktopTabBackground) && Utilities.IsValid(infoDesktopTabBackground.targetGraphic))
-                infoDesktopTabDefaultColour = infoDesktopTabBackground.targetGraphic.color;
-            if (Utilities.IsValid(infoMobileTabBackground) && Utilities.IsValid(infoMobileTabBackground.targetGraphic))
-                infoMobileTabDefaultColour = infoMobileTabBackground.targetGraphic.color;
+            var palette = manager.palette;
+            var count = Mathf.Min(tabContent.Length, tabContentOwner.Length);
+            for (var i = 0; i < count; i++)
+            {
+                var graphic = tabContent[i];
+                var owner = tabContentOwner[i];
+                if (!Utilities.IsValid(graphic) || !Utilities.IsValid(owner) || !Utilities.IsValid(owner.targetGraphic))
+                    continue;
 
-            infoTabDefaultsCaptured = true;
+                var selected = owner.colors.normalColor.a > 0f && owner.targetGraphic.color == palette.primary;
+                var colour = selected ? palette.onPrimary : palette.onSurface;
+                if (graphic.color != colour)
+                    graphic.color = colour;
+            }
         }
 
         private void SetSubTabColour(Button tab, Color colour)

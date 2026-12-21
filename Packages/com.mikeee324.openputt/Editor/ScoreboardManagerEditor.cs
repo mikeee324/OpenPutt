@@ -73,6 +73,9 @@ public class ScoreboardManagerEditor : Editor
             ScoreboardBuildProcessor.BuildScoreboards(manager, scoreboards, showProgressBar: true);
         }
 
+        if (manager.palette != null && GUILayout.Button("Apply Palette"))
+            OpenPuttPaletteRole.ApplyToScene(manager.palette);
+
         // Show default inspector property editor
         DrawDefaultInspector();
     }
