@@ -1,0 +1,30 @@
+{
+    "name": "com.mikeee324.openputt.tests.editor",
+    "rootNamespace": "",
+    "references": [
+        "com.mikeee324.openputt",
+        "UdonSharp.Runtime",
+        "VRC.SDKBase",
+        "VRC.Udon",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "VRCSDKBase.dll",
+        "VRCSDK3.dll",
+        "VRC.Udon.Common.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

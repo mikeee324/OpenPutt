@@ -71,17 +71,46 @@ namespace dev.mikeee324.OpenPutt
 
         // How long the ball waits after contact before it actually launches.
         //
-        // TUNING: this buys aim accuracy on tiny taps, where there isn't enough pre-contact movement
-        // to get a clean direction from - waiting lets the club follow through so there's real motion
-        // to measure. It costs nothing in power (the speed comes from the swing's peak, not from
-        // whenever this fires), but it does hurt aim on fast swings, because the swing arc has
-        // already turned by the time the direction is read. Raise it only if short putts misfire,
-        // and check drives afterwards. 0 disables the wait entirely.
+        // TUNING: the hit is always measured around the moment of contact (see contactFitWindowSeconds),
+        // so this no longer changes speed or aim - it only holds the launch back. Leave at 0.
         //
         // Only affects club-to-ball contact - nothing else reads it.
         [OpenPuttFoldoutGroup("Settings")]
-        [Range(0f, 0.05f), Tooltip("Delays the ball launch after contact to get a cleaner aim on tiny taps. Costs no power (speed comes from the swing peak) but worsens aim on fast swings, where the arc has already turned. Raise only if short putts misfire. 0 = launch immediately.")]
+        [Range(0f, 0.05f), Tooltip("Holds the ball launch back after contact. Speed and aim are measured at contact either way, so this only adds delay. 0 = launch on the contact frame.")]
         public float hitAimDelaySeconds = 0f;
+
+        // Width of the slice of swing measured around the moment of contact.
+        //
+        // TUNING: wider = more repeatable speed, but flattens fast swings and bends the aim towards
+        // the swing arc. Narrower = sharper read but frame jitter leaks through. The window always
+        // widens to contactFitMinSamples, so at low framerates it's set by the frame count instead.
+        [OpenPuttFoldoutGroup("Settings")]
+        [Range(0.02f, 0.15f), Tooltip("Width of the swing slice measured around the moment of contact. Wider = more consistent speed, narrower = sharper but noisier. Widens automatically at low framerates to fit Min Samples.")]
+        public float contactFitWindowSeconds = 0.1f;
+
+        [OpenPuttFoldoutGroup("Settings")]
+        [Range(2, 6), Tooltip("Fewest tracking frames fitted for a hit. 4 keeps low-framerate hits from coming down to one or two noisy frames.")]
+        public int contactFitMinSamples = 4;
+
+        // How far past contact the swing is still measured. The first frame after contact is always used.
+        //
+        // TUNING: longer = steadier aim at high framerates, but a club stopped or pulled back right after
+        // the hit starts to bend speed and aim.
+        [OpenPuttFoldoutGroup("Settings")]
+        [Range(0f, 0.05f), Tooltip("How long after contact the swing still counts towards the hit. The first frame after contact always counts. Longer = steadier, but pulling the club back straight after a hit can leak in.")]
+        public float contactFitMaxSecondsAfter = 0.025f;
+
+        // Ignores the ball for a moment after the club is armed close to it.
+        //
+        // TUNING: stops arming the club next to the ball from nudging it. Too long and a quick
+        // arm-and-swing from right beside the ball gets swallowed.
+        [OpenPuttFoldoutGroup("Settings")]
+        [Range(0f, 0.5f), Tooltip("After arming the club within Arm Guard Distance of the ball, contact is ignored for this long so arming next to the ball can't nudge it.")]
+        public float armGuardSeconds = 0.15f;
+
+        [OpenPuttFoldoutGroup("Settings")]
+        [Range(0f, 1f), Tooltip("How close (metres, club head centre to ball) arming has to be for Arm Guard Seconds to apply.")]
+        public float armGuardDistance = 0.3f;
 
         // Lockout after a hit lands, so one swing can't register twice.
         //
@@ -135,6 +164,21 @@ namespace dev.mikeee324.OpenPutt
         private Quaternion[] lastPositionRotations = new Quaternion[16];
 
         /// <summary>
+        /// Time.timeAsDouble of each lastPositions entry. MUST be the same length as lastPositions
+        /// </summary>
+        private double[] lastPositionTimes = new double[16];
+
+        /// <summary>
+        /// Where the ball was when the hit was detected, for working out the contact time once the next frame is known.
+        /// </summary>
+        private Vector3 hitBallPosition;
+
+        /// <summary>
+        /// Ball position before this physics step. Collisions are reported after the step, when the club has already pushed the ball.
+        /// </summary>
+        private Vector3 ballPositionBeforeStep;
+
+        /// <summary>
         /// True while a detected hit is waiting out hitAimDelaySeconds before being passed to the ball.
         /// </summary>
         private bool hitPending;
@@ -146,21 +190,33 @@ namespace dev.mikeee324.OpenPutt
         private float hitTime;
 
         /// <summary>
-        /// Club head position in the tracked hand's local space, latched at detection. Latching matters
-        /// because the wrist keeps rotating during the wait, which would move the lever arm under us.
+        /// Club head position in the tracked hand's local space, worked out when the hit is applied
+        /// (in PostLateUpdate, where the hand sample and the club pose are from the same frame).
         /// </summary>
         private Vector3 hitClubHeadOffset;
 
         /// <summary>
-        /// Which hand the pending hit was swung with, latched at detection alongside hitClubHeadOffset.
+        /// Club head rotation in the tracked hand's local space, latched alongside hitClubHeadOffset so the
+        /// face can be rebuilt from the hand's rotation at the moment of contact.
+        /// </summary>
+        private Quaternion hitClubLocalRotation = Quaternion.identity;
+
+        /// <summary>
+        /// Which hand the pending hit was swung with, latched at detection.
         /// </summary>
         private VRCPlayerApi.TrackingDataType hitHand;
 
         /// <summary>
-        /// Fastest club head speed seen between detection and the hit being applied. The hand decelerates
-        /// on contact, so sampling only at apply time would quietly rob power from every waited hit.
+        /// Estimated Time.timeAsDouble the club actually met the ball, interpolated along the frame's club movement.
         /// </summary>
-        private float peakSwingSpeed;
+        private double hitContactTime;
+
+        /// <summary>
+        /// Last frame's length and how much physics time has run since, used to spread the club's
+        /// movement over every physics step in a frame instead of covering it all in the first one.
+        /// </summary>
+        private float lastFrameDeltaTime;
+        private float physicsTimeThisFrame;
 
         /// <summary>
         /// Time.time after which the club is allowed to register another hit.
@@ -215,7 +271,15 @@ namespace dev.mikeee324.OpenPutt
         /// Whether a new hit may be registered right now. Separate from CanTrackVelocity so the
         /// post-hit cooldown blocks double-hits without also freezing velocity tracking and collider scaling.
         /// </summary>
-        private bool CanRegisterHit => CanTrackVelocity && Time.time >= nextHitAllowedTime;
+        private bool CanRegisterHit => CanTrackVelocity && Time.time >= nextHitAllowedTime && !IsArmGuarded;
+
+        /// <summary>
+        /// True just after the club was armed close to the ball - the ball is ignored until it passes.
+        /// </summary>
+        private bool IsArmGuarded => armedNearBall && Time.time - armedTime < armGuardSeconds;
+
+        private float armedTime;
+        private bool armedNearBall;
         private int framesSinceClubArmed = -1;
         private bool _initialized = false;
 
@@ -326,6 +390,12 @@ namespace dev.mikeee324.OpenPutt
             clubIsTouchingBall = false;
             hitPending = false;
             nextHitAllowedTime = -1f;
+            armedTime = Time.time;
+            armedNearBall = Utilities.IsValid(golfBall) && Utilities.IsValid(putterTarget)
+                            && Vector3.Distance(putterTarget.transform.TransformPoint(putterTarget.center), golfBall.transform.position) < armGuardDistance;
+
+            if (armedNearBall && Utilities.IsValid(openPutt) && openPutt.debugMode)
+                OpenPuttUtils.Log(this, $"Club armed {armGuardDistance}m or less from the ball - ignoring it for {armGuardSeconds * 1000f:F0}ms");
 
             // Start each swing with clean debug lines - leftovers from the last hit read as current tracking
             if (Utilities.IsValid(visual))
@@ -387,6 +457,8 @@ namespace dev.mikeee324.OpenPutt
             myRigidbody.WakeUp();
             golfBall._Wakeup();
 
+            ballPositionBeforeStep = golfBall.transform.position;
+
             // We can assume if FixedUpdate is running, the club is armed
             if (clubIsTouchingBall)
                 framesSinceClubArmed = 0;
@@ -394,7 +466,7 @@ namespace dev.mikeee324.OpenPutt
                 framesSinceClubArmed += 1;
 
             // Non-trigger colliders can actually track fast hits
-            golfClubHeadCollider.isTrigger = !CanTrackVelocity || clubIsTouchingBall;
+            golfClubHeadCollider.isTrigger = !CanTrackVelocity || clubIsTouchingBall || IsArmGuarded;
 
             // Most recent position is at the previous index
             var previousIndex = (bufferIndex == 0) ? lastPositions.Length - 1 : bufferIndex - 1;
@@ -404,10 +476,12 @@ namespace dev.mikeee324.OpenPutt
             // Work out velocity needed to reach the target position
             var deltaPos = targetPos - myRigidbody.position;
 
-            // Position following
-            const float FOLLOW_SPEED = 400f; // Higher = faster following
-            var t = 1f - Mathf.Exp(-FOLLOW_SPEED * Time.fixedDeltaTime);
-            var newVel = deltaPos / Time.fixedDeltaTime * t;
+            // Spread the frame's movement over its physics steps so the club moves at hand speed.
+            // Aims to arrive a little early (0.9) so a shorter frame doesn't leave it short of the target.
+            var timeToTarget = Mathf.Max(lastFrameDeltaTime * 0.9f - physicsTimeThisFrame, Time.fixedDeltaTime);
+            physicsTimeThisFrame += Time.fixedDeltaTime;
+
+            var newVel = deltaPos / timeToTarget;
 
             if (newVel.magnitude > 0f)
                 myRigidbody.velocity = newVel;
@@ -419,26 +493,21 @@ namespace dev.mikeee324.OpenPutt
                 angle -= 360.0f;
 
             if (angle != 0 && !myRigidbody.isKinematic)
-            {
-                const float ROT_SPEED = 400f; // Higher = faster rotation
-                var rotT = 1f - Mathf.Exp(-ROT_SPEED * Time.fixedDeltaTime);
-                myRigidbody.angularVelocity = axis * (angle * Mathf.Deg2Rad / Time.fixedDeltaTime * rotT);
-            }
+                myRigidbody.angularVelocity = axis * (angle * Mathf.Deg2Rad / timeToTarget);
 
             if (CanRegisterHit && !clubIsTouchingBall)
             {
-                var sweepDir = -newVel;
-
-                // Perform a sweep test to see if we'll be hitting the ball in the next frame.
+                // Sweep this step's movement to catch the ball before the club can pass through it.
                 // Gated on the smoothed velocity so a single noisy tracking frame during a slow putt
                 // can't drop us under the threshold and skip the tunneling check.
-                if (FrameVelocitySmoothed.sqrMagnitude > MIN_SWEEP_SPEED * MIN_SWEEP_SPEED && myRigidbody.SweepTest(sweepDir.normalized, out var hit, sweepDir.magnitude * Time.fixedDeltaTime))
+                var stepDistance = newVel.magnitude * Time.fixedDeltaTime;
+                if (FrameVelocitySmoothed.sqrMagnitude > MIN_SWEEP_SPEED * MIN_SWEEP_SPEED && stepDistance > 0f && myRigidbody.SweepTest(newVel.normalized, out var hit, stepDistance))
                 {
                     // We only care if this collided with the local players ball, and only if it's ahead of the swing (stops backswings hitting it)
                     if (Utilities.IsValid(hit.collider) && hit.collider.gameObject == golfBall.gameObject && Vector3.Dot(golfBall.transform.position - myRigidbody.position, newVel) > 0f)
                     {
                         LastKnownHitType = "(B-Sweep)";
-                        lastHitWorldPos = playerManager.golfClubHead.transform.position;
+                        lastHitWorldPos = hit.point;
                         BeginHit();
                     }
                 }
@@ -474,6 +543,7 @@ namespace dev.mikeee324.OpenPutt
 
             // Store current position in the buffer at the current index
             lastPositions[bufferIndex] = currentPos;
+            lastPositionTimes[bufferIndex] = Time.timeAsDouble;
             lastPositionRotations[bufferIndex] = currentRot * Quaternion.Euler(referenceClubHeadColliderRotationOffset);
 
             // Move to next position in circular buffer
@@ -499,6 +569,10 @@ namespace dev.mikeee324.OpenPutt
 
         public override void PostLateUpdate()
         {
+            // Physics for the next frame spreads the club's movement over roughly this long
+            lastFrameDeltaTime = Time.deltaTime;
+            physicsTimeThisFrame = 0f;
+
             UpdateVelocity();
 
             // Scale club collider based on current smoothed speed
@@ -507,47 +581,62 @@ namespace dev.mikeee324.OpenPutt
             // If the ball has not been hit, we do nothing
             if (!hitPending) return;
 
-            // Keep the peak up to date while we wait. The swing usually peaks right around contact,
-            // so this is what stops the wait below from costing the player any power.
-            if (Utilities.IsValid(openPutt) && Utilities.IsValid(openPutt.controllerTracker))
-            {
-                var currentSpeed = openPutt.controllerTracker.GetVelocityAtOffset(hitHand, hitClubHeadOffset).magnitude;
-                if (currentSpeed > peakSwingSpeed)
-                    peakSwingSpeed = currentSpeed;
-            }
-
-            // Wait a moment after the hit before passing it on (helps with people starting the hit from mm away from the ball)
+            // Optional extra hold before launching - the measurement is anchored to contact time either way
             if (Time.time - hitTime < hitAimDelaySeconds) return;
 
             ApplyPendingHit();
         }
 
         /// <summary>
-        /// Latches everything about a freshly detected hit, then either applies it immediately or
-        /// leaves it pending until hitAimDelaySeconds has elapsed.
+        /// Latches a freshly detected hit. It's applied in PostLateUpdate, once the tracker has the
+        /// frame after contact, so the swing can be measured on both sides of the ball.
         /// </summary>
         private void BeginHit()
         {
             hitPending = true;
             hitTime = Time.time;
             hitHand = golfClub.CurrentHand == VRC_Pickup.PickupHand.Left ? VRCPlayerApi.TrackingDataType.LeftHand : VRCPlayerApi.TrackingDataType.RightHand;
-            peakSwingSpeed = 0f;
+            hitBallPosition = ballPositionBeforeStep;
+        }
 
-            if (Utilities.IsValid(openPutt) && Utilities.IsValid(openPutt.controllerTracker))
+        /// <summary>
+        /// Works out when the club met the ball: when the club head's centre passed closest to the ball's centre.<br/>
+        /// Run once the frame after detection is recorded - the collider grows with speed, so the hit is usually
+        /// detected before the club head's centre reaches the ball, inside a segment that wasn't known yet.
+        /// </summary>
+        private double EstimateContactTime(Vector3 ballPosition)
+        {
+            var headCentre = Vector3.Scale(golfClubHeadCollider.center, transform.lossyScale);
+
+            var newerIndex = (bufferIndex == 0) ? lastPositions.Length - 1 : bufferIndex - 1;
+            var bestTime = lastPositionTimes[newerIndex];
+            var bestDistance = Mathf.Infinity;
+
+            // A frame can have zero or several physics steps, so check a few segments back
+            for (var framesAgo = 0; framesAgo < 4; framesAgo++)
             {
-                var tracker = openPutt.controllerTracker;
+                var olderIndex = (newerIndex == 0) ? lastPositions.Length - 1 : newerIndex - 1;
+                var olderTime = lastPositionTimes[olderIndex];
+                if (olderTime <= 0d || olderTime >= lastPositionTimes[newerIndex]) break;
 
-                // Latch the lever arm now - the wrist keeps rotating during the wait, and re-deriving
-                // this at apply time would anchor the velocity to a pose the hit didn't happen in
-                hitClubHeadOffset = tracker.CalculateLocalOffsetFromWorldPosition(hitHand, golfClubHeadCollider.transform.TransformPoint(golfClubHeadCollider.center));
+                var segmentStart = lastPositions[olderIndex] + lastPositionRotations[olderIndex] * headCentre;
+                var segment = lastPositions[newerIndex] + lastPositionRotations[newerIndex] * headCentre - segmentStart;
 
-                // Seed the peak with the swing speed at contact. With no wait configured this is the
-                // only sample taken, which keeps the default behaviour identical to a direct reading.
-                peakSwingSpeed = tracker.GetVelocityAtOffset(hitHand, hitClubHeadOffset).magnitude;
+                var fraction = 1f;
+                if (segment.sqrMagnitude > 0.0000001f)
+                    fraction = Mathf.Clamp01(Vector3.Dot(ballPosition - segmentStart, segment) / segment.sqrMagnitude);
+
+                var distance = Vector3.Distance(ballPosition, segmentStart + segment * fraction);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestTime = olderTime + (lastPositionTimes[newerIndex] - olderTime) * fraction;
+                }
+
+                newerIndex = olderIndex;
             }
 
-            if (hitAimDelaySeconds <= 0f)
-                ApplyPendingHit();
+            return bestTime;
         }
 
         /// <summary>
@@ -560,6 +649,18 @@ namespace dev.mikeee324.OpenPutt
             // Hold off further detections briefly - the club is still overlapping the ball right now,
             // so without this a single swing can register a second hit on the very next frame
             nextHitAllowedTime = Time.time + minSecondsBetweenHits;
+
+            hitContactTime = EstimateContactTime(hitBallPosition);
+
+            // Lever arm from this frame's hand sample and club pose, which are both post-IK here
+            if (Utilities.IsValid(openPutt) && Utilities.IsValid(openPutt.controllerTracker))
+            {
+                // The tracker may not have run its PostLateUpdate yet this frame
+                openPutt.controllerTracker._RecordCurrentFrame();
+
+                hitClubHeadOffset = openPutt.controllerTracker.CalculateLocalOffsetFromWorldPosition(hitHand, putterTarget.transform.TransformPoint(putterTarget.center));
+                hitClubLocalRotation = openPutt.controllerTracker.CalculateLocalRotationFromWorldRotation(hitHand, putterTarget.transform.rotation);
+            }
 
             HandleBallHit(Vector3.zero, Vector3.zero);
         }
@@ -593,7 +694,8 @@ namespace dev.mikeee324.OpenPutt
             // trigger volume in the world flips it and changes whether hits get tracked
             if (!Utilities.IsValid(other) || other.gameObject != golfBall.gameObject) return;
 
-            if (framesSinceClubArmed > 5) return;
+            // Overlapping while guarded counts too, so the club stays a trigger until it leaves the ball
+            if (framesSinceClubArmed > 5 && !IsArmGuarded) return;
 
             clubIsTouchingBall = true;
             if (openPutt.debugMode)
@@ -646,19 +748,25 @@ namespace dev.mikeee324.OpenPutt
                 golfClub.ClubType = GolfClubType.Putter;
             }
 
-            // Hits detected by this collider latch the hand and club head offset at the moment of
-            // contact. External callers (desktop input, volleying an airborne ball) pass an override
-            // velocity instead, so they get a fresh reading.
+            // Hits detected by this collider are measured around their contact time. External callers
+            // (desktop input, volleying an airborne ball) pass an override velocity instead.
             var usingLatchedHit = overrideHitVelocity.sqrMagnitude <= 0f;
 
-            var hand = usingLatchedHit ? hitHand : (golfClub.CurrentHand == VRC_Pickup.PickupHand.Left ? VRCPlayerApi.TrackingDataType.LeftHand : VRCPlayerApi.TrackingDataType.RightHand);
-            var clubHeadOffset = usingLatchedHit ? hitClubHeadOffset : playerManager.openPutt.controllerTracker.CalculateLocalOffsetFromWorldPosition(hand, golfClubHeadCollider.transform.TransformPoint(golfClubHeadCollider.center));
-            var clubHeadVelocity = playerManager.openPutt.controllerTracker.GetVelocityAtOffset(hand, clubHeadOffset);
-            var directionOfTravel = usingLatchedHit ? clubHeadVelocity : overrideHitVelocity;
+            var tracker = playerManager.openPutt.controllerTracker;
+            var clubHeadVelocity = Vector3.zero;
 
-            // Direction comes from the current window (post-wait, which is what makes tiny hits aim
-            // properly) but the speed comes from the swing's peak, so waiting never costs power
-            var velocityMagnitude = usingLatchedHit ? Mathf.Max(clubHeadVelocity.magnitude, peakSwingSpeed) : overrideHitVelocity.magnitude;
+            // A zero override from outside (e.g. a contact with no enter velocity) has no fresh contact time
+            var hasFreshContact = usingLatchedHit && Time.timeAsDouble - hitContactTime < 0.25d;
+            if (usingLatchedHit)
+            {
+                if (hasFreshContact)
+                    clubHeadVelocity = tracker.GetVelocityAroundTime(hitHand, hitClubHeadOffset, hitContactTime, contactFitWindowSeconds, contactFitMinSamples, contactFitMaxSecondsAfter);
+                else
+                    clubHeadVelocity = tracker.GetVelocityAtOffset(hitHand, hitClubHeadOffset);
+            }
+
+            var directionOfTravel = usingLatchedHit ? clubHeadVelocity : overrideHitVelocity;
+            var velocityMagnitude = directionOfTravel.magnitude;
 
             var sideSpin = Vector3.zero;
 
@@ -702,8 +810,13 @@ namespace dev.mikeee324.OpenPutt
                 var faceDirection = Vector3.zero;
                 if (golfClub.CurrentHand != VRC_Pickup.PickupHand.None)
                 {
+                    // Face as it was at contact - the hit is applied a frame later, when the wrist has already turned further
+                    var clubRight = putterTarget.transform.right;
+                    if (hasFreshContact)
+                        clubRight = tracker.GetRotationAtTime(hitHand, hitContactTime) * hitClubLocalRotation * Vector3.right;
+
                     // The face points along the club's right vector in the left hand, and its negative in the right hand
-                    faceDirection = golfClub.CurrentHand == VRC_Pickup.PickupHand.Left ? putterTarget.transform.right : -putterTarget.transform.right;
+                    faceDirection = golfClub.CurrentHand == VRC_Pickup.PickupHand.Left ? clubRight : -clubRight;
                     faceDirection = hasGravity ? faceDirection.FlattenDirection(surfaceUp) : faceDirection.normalized;
                 }
 
@@ -806,7 +919,7 @@ namespace dev.mikeee324.OpenPutt
             //    velocity = directionOfTravel * golfBall.minBallSpeed;
 
             if (openPutt.debugMode)
-                OpenPuttUtils.Log(this, $"Ball has been hit! Velocity:{velocity.magnitude}{LastKnownHitType} Loft({golfClub.ClubType.GetTypicalLoft()}) SideSpin({sideSpin}) DirectionOfTravel({directionOfTravel}) FaceAngle({faceAngleDiffToDirection})");
+                OpenPuttUtils.Log(this, $"Ball has been hit! Velocity:{velocity.magnitude}{LastKnownHitType} Fit({tracker.LastFitSampleCount} samples, {tracker.LastFitSpanSeconds * 1000f:F0}ms, spike:{tracker.LastFitRejectedSpike}, contact {(Time.timeAsDouble - hitContactTime) * 1000d:F0}ms ago, armed {(Time.time - armedTime) * 1000f:F0}ms ago{(armedNearBall ? " near ball" : "")}) Loft({golfClub.ClubType.GetTypicalLoft()}) SideSpin({sideSpin}) DirectionOfTravel({directionOfTravel}) FaceAngle({faceAngleDiffToDirection})");
 
             LastKnownHitVelocity = velocity.magnitude;
 
@@ -854,6 +967,7 @@ namespace dev.mikeee324.OpenPutt
             {
                 lastPositions[i] = target.position;
                 lastPositionRotations[i] = targetRotation;
+                lastPositionTimes[i] = 0d;
             }
 
             // Reset stored velocities

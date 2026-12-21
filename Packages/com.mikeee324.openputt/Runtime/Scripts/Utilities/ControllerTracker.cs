@@ -19,7 +19,7 @@ public class ControllerTracker : UdonSharpBehaviour
     private Quaternion[] leftHandRotations;
     private Vector3[] rightHandPositions;
     private Quaternion[] rightHandRotations;
-    private float[] timestamps;
+    private double[] timestamps;
 
     private int currentIndex = 0;
     private bool initialized = false;
@@ -58,6 +58,29 @@ public class ControllerTracker : UdonSharpBehaviour
     private int windowOldestIdx;
     private float windowDeltaTime;
 
+    // Scratch buffers for GetVelocityAroundTime, newest sample first
+    private float[] fitTimes;
+    private Vector3[] fitPositions;
+    private Vector3 fitA;
+    private Vector3 fitB;
+    private Vector3 fitC;
+    private float fitScale;
+
+    /// <summary>
+    /// How many samples the last GetVelocityAroundTime call fitted (after spike rejection)
+    /// </summary>
+    public int LastFitSampleCount { get; private set; }
+
+    /// <summary>
+    /// Time span in seconds covered by the samples in the last GetVelocityAroundTime call
+    /// </summary>
+    public float LastFitSpanSeconds { get; private set; }
+
+    /// <summary>
+    /// Whether the last GetVelocityAroundTime call dropped a sample as a tracking spike
+    /// </summary>
+    public bool LastFitRejectedSpike { get; private set; }
+
     void Start()
     {
         // Initialize arrays based on the buffer size
@@ -66,18 +89,7 @@ public class ControllerTracker : UdonSharpBehaviour
 
     private void InitializeArrays()
     {
-        headPositions = new Vector3[bufferSize];
-        headRotations = new Quaternion[bufferSize];
-        leftHandPositions = new Vector3[bufferSize];
-        leftHandRotations = new Quaternion[bufferSize];
-        rightHandPositions = new Vector3[bufferSize];
-        rightHandRotations = new Quaternion[bufferSize];
-        timestamps = new float[bufferSize];
-
-        // Reset tracking
-        currentIndex = 0;
-        framesFilled = 0;
-        initialized = false;
+        _ResetHistory();
 
         // Fill initial history with current data to avoid zero velocity on start
         var player = Networking.LocalPlayer;
@@ -89,7 +101,7 @@ public class ControllerTracker : UdonSharpBehaviour
             var currentLeftRot = player.GetTrackingData(VRCPlayerApi.TrackingDataType.LeftHand).rotation;
             var currentRightPos = player.GetTrackingData(VRCPlayerApi.TrackingDataType.RightHand).position;
             var currentRightRot = player.GetTrackingData(VRCPlayerApi.TrackingDataType.RightHand).rotation;
-            var currentTime = Time.time;
+            var currentTime = Time.timeAsDouble;
 
             for (var i = 0; i < bufferSize; i++)
             {
@@ -107,26 +119,69 @@ public class ControllerTracker : UdonSharpBehaviour
         }
     }
 
-    void Update()
+    /// <summary>
+    /// Allocates empty history buffers. Also used by the EditMode tests to start from a clean slate.
+    /// </summary>
+    public void _ResetHistory()
     {
+        headPositions = new Vector3[bufferSize];
+        headRotations = new Quaternion[bufferSize];
+        leftHandPositions = new Vector3[bufferSize];
+        leftHandRotations = new Quaternion[bufferSize];
+        rightHandPositions = new Vector3[bufferSize];
+        rightHandRotations = new Quaternion[bufferSize];
+        timestamps = new double[bufferSize];
+        fitTimes = new float[bufferSize];
+        fitPositions = new Vector3[bufferSize];
+
+        // Reset tracking
+        currentIndex = 0;
+        framesFilled = 0;
+        initialized = false;
+    }
+
+    // Sampled after IK so hand poses line up with the held club this frame (VRChat docs: tracking is final in PostLateUpdate)
+    public override void PostLateUpdate()
+    {
+        _RecordCurrentFrame();
+    }
+
+    /// <summary>
+    /// Records this frame's tracking if it isn't in the history yet. Lets other PostLateUpdate scripts
+    /// make sure this frame is there, whichever order the behaviours run in.
+    /// </summary>
+    public void _RecordCurrentFrame()
+    {
+        if (initialized && Utilities.IsValid(timestamps) && timestamps[currentIndex] == Time.timeAsDouble) return;
+
         var player = Networking.LocalPlayer;
         if (player == null) return;
 
+        var head = player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
+        var left = player.GetTrackingData(VRCPlayerApi.TrackingDataType.LeftHand);
+        var right = player.GetTrackingData(VRCPlayerApi.TrackingDataType.RightHand);
+
+        _RecordSample(Time.timeAsDouble, head.position, head.rotation, left.position, left.rotation, right.position, right.rotation);
+    }
+
+    /// <summary>
+    /// Pushes one frame of tracking into the history. Called every PostLateUpdate, and by the EditMode tests with synthetic swings.
+    /// </summary>
+    public void _RecordSample(double time, Vector3 headPos, Quaternion headRot, Vector3 leftPos, Quaternion leftRot, Vector3 rightPos, Quaternion rightRot)
+    {
         // Update the current index
         currentIndex = (currentIndex + 1) % bufferSize;
 
-        // Record current time
-        timestamps[currentIndex] = Time.time;
+        timestamps[currentIndex] = time;
 
-        // Record position and rotation for each tracking point
-        headPositions[currentIndex] = player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position;
-        headRotations[currentIndex] = player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).rotation;
+        headPositions[currentIndex] = headPos;
+        headRotations[currentIndex] = headRot;
 
-        leftHandPositions[currentIndex] = player.GetTrackingData(VRCPlayerApi.TrackingDataType.LeftHand).position;
-        leftHandRotations[currentIndex] = player.GetTrackingData(VRCPlayerApi.TrackingDataType.LeftHand).rotation;
+        leftHandPositions[currentIndex] = leftPos;
+        leftHandRotations[currentIndex] = leftRot;
 
-        rightHandPositions[currentIndex] = player.GetTrackingData(VRCPlayerApi.TrackingDataType.RightHand).position;
-        rightHandRotations[currentIndex] = player.GetTrackingData(VRCPlayerApi.TrackingDataType.RightHand).rotation;
+        rightHandPositions[currentIndex] = rightPos;
+        rightHandRotations[currentIndex] = rightRot;
 
         // If not initialized yet, increment framesFilled
         if (!initialized)
@@ -185,7 +240,7 @@ public class ControllerTracker : UdonSharpBehaviour
     {
         windowNewestIdx = GetIndexSecondsAgo(endSecondsBack);
         windowOldestIdx = GetIndexSecondsAgo(endSecondsBack + Mathf.Max(windowSeconds, 0f));
-        windowDeltaTime = timestamps[windowNewestIdx] - timestamps[windowOldestIdx];
+        windowDeltaTime = (float)(timestamps[windowNewestIdx] - timestamps[windowOldestIdx]);
 
         // Window collapsed onto a single frame (window shorter than one frame, or we ran out of
         // history). Widen by one frame rather than reporting zero velocity - a collapsed window
@@ -198,7 +253,7 @@ public class ControllerTracker : UdonSharpBehaviour
             if (widerTime > 0f && widerTime < timestamps[windowNewestIdx])
             {
                 windowOldestIdx = widerIdx;
-                windowDeltaTime = timestamps[windowNewestIdx] - widerTime;
+                windowDeltaTime = (float)(timestamps[windowNewestIdx] - widerTime);
             }
         }
 
@@ -260,6 +315,223 @@ public class ControllerTracker : UdonSharpBehaviour
 
         // Calculate velocity of the offset point over the calculation window
         return (offsetPointNewestPos - offsetPointOldestPos) / windowDeltaTime;
+    }
+
+    /// <summary>
+    /// Time.timeAsDouble of the sample recorded framesBack frames ago (0 = newest)
+    /// </summary>
+    public double GetTimestampFramesAgo(int framesBack)
+    {
+        if (!Utilities.IsValid(timestamps)) return Time.timeAsDouble;
+        return timestamps[GetIndexWithOffset(framesBack)];
+    }
+
+    /// <summary>
+    /// Velocity of an offset point at centreTime, from a least-squares quadratic fit of the samples around it.<br/>
+    /// Takes every sample within windowSeconds centred on centreTime, widened to at least minSamples,
+    /// so the result covers the same slice of time at any framerate and frame-time jitter averages out.
+    /// The quadratic follows the swing speeding up or slowing down, so the reading is the speed at
+    /// centreTime itself rather than the average speed over the window.
+    /// Samples more than maxSecondsAfter past centreTime are left out (bar the first one after it), so a club
+    /// stopped or pulled back after the hit can't bend it.<br/>
+    /// With 6+ samples, one sample that sits far off the fitted curve is dropped as a tracking spike.
+    /// </summary>
+    /// <param name="dataType">The tracking data type (Head, LeftHand, RightHand).</param>
+    /// <param name="localOffset">The offset vector in the local space of the tracking point.</param>
+    /// <param name="centreTime">The Time.timeAsDouble the velocity should be measured at.</param>
+    /// <param name="windowSeconds">Total window width, centred on centreTime.</param>
+    /// <param name="minSamples">Fewest samples to fit, the window widens until it has this many.</param>
+    /// <param name="maxSecondsAfter">Samples later than this after centreTime are left out, except the first one after it.</param>
+    /// <returns>Linear velocity of the offset point in meters per second.</returns>
+    public Vector3 GetVelocityAroundTime(VRCPlayerApi.TrackingDataType dataType, Vector3 localOffset, double centreTime, float windowSeconds, int minSamples, float maxSecondsAfter)
+    {
+        LastFitSampleCount = 0;
+        LastFitSpanSeconds = 0f;
+        LastFitRejectedSpike = false;
+
+        if (!initialized || !Utilities.IsValid(fitTimes)) return Vector3.zero;
+
+        // Copy the valid history out, newest first, with times relative to centreTime so floats keep their precision
+        var count = 0;
+        var idx = currentIndex;
+        var previousTime = double.MaxValue;
+        for (var i = 0; i < bufferSize; i++)
+        {
+            var t = timestamps[idx];
+            if (t <= 0d || t >= previousTime) break;
+
+            previousTime = t;
+            var olderIdx = (idx - 1 + bufferSize) % bufferSize;
+
+            // Follow-through - unless it's the first sample after centreTime, which the contact sits just before
+            if (count == 0 && t - centreTime > maxSecondsAfter && timestamps[olderIdx] > centreTime && timestamps[olderIdx] < t)
+            {
+                idx = olderIdx;
+                continue;
+            }
+
+            fitTimes[count] = (float)(t - centreTime);
+            fitPositions[count] = GetPosition(dataType, idx) + (GetRotation(dataType, idx) * localOffset);
+            count++;
+
+            idx = olderIdx;
+        }
+
+        if (count < 2) return Vector3.zero;
+
+        // Start from the sample nearest the centre time (which is 0 in relative time)
+        var nearest = 0;
+        for (var i = 1; i < count; i++)
+        {
+            if (Mathf.Abs(fitTimes[i]) < Mathf.Abs(fitTimes[nearest]))
+                nearest = i;
+        }
+
+        // lo = newest end of the range, hi = oldest end
+        var halfWindow = Mathf.Max(windowSeconds, 0f) * 0.5f;
+        var lo = nearest;
+        var hi = nearest;
+        while (lo > 0 && fitTimes[lo - 1] <= halfWindow) lo--;
+        while (hi < count - 1 && -fitTimes[hi + 1] <= halfWindow) hi++;
+
+        // Widen towards whichever neighbour is closer to the centre until there are enough samples
+        var needed = Mathf.Clamp(minSamples, 2, count);
+        while (hi - lo + 1 < needed)
+        {
+            var canNewer = lo > 0;
+            var canOlder = hi < count - 1;
+            if (canNewer && (!canOlder || fitTimes[lo - 1] <= -fitTimes[hi + 1]))
+                lo--;
+            else if (canOlder)
+                hi++;
+            else
+                break;
+        }
+
+        var velocity = FitRange(lo, hi, -1);
+        var used = hi - lo + 1;
+
+        // Needs enough samples that the fit left after dropping one is still steady - with 5, frame timing noise gets mistaken for spikes
+        if (used >= 6)
+        {
+            // The spike is the sample whose removal leaves the rest following the curve most closely.
+            // Only inner samples are candidates - the curve can bend through an end sample, so ends can't be judged.
+            var worst = -1;
+            var bestOthersMean = Mathf.Infinity;
+            for (var skip = lo + 1; skip < hi; skip++)
+            {
+                FitRange(lo, hi, skip);
+                var othersSum = 0f;
+                for (var i = lo; i <= hi; i++)
+                {
+                    if (i != skip)
+                        othersSum += FitResidual(i);
+                }
+
+                var othersMean = othersSum / (used - 1);
+                if (othersMean < bestOthersMean)
+                {
+                    bestOthersMean = othersMean;
+                    worst = skip;
+                }
+            }
+
+            if (worst >= 0)
+            {
+                var cleanVelocity = FitRange(lo, hi, worst);
+                var worstResidual = FitResidual(worst);
+
+                // Half a frame of club travel: a sample that's merely a bit early or late can sit that far off the curve
+                var frameSeconds = (fitTimes[lo] - fitTimes[hi]) / (used - 1);
+                var minSpike = Mathf.Max(0.005f, 0.5f * velocity.magnitude * frameSeconds);
+
+                // Only a spike if it stands well clear of how closely the other samples follow the curve
+                if (worstResidual > minSpike && worstResidual > bestOthersMean * 4f)
+                {
+                    velocity = cleanVelocity;
+                    used--;
+                    LastFitRejectedSpike = true;
+                }
+            }
+        }
+
+        LastFitSampleCount = used;
+        LastFitSpanSeconds = fitTimes[lo] - fitTimes[hi];
+
+        return velocity.Sanitized();
+    }
+
+    /// <summary>
+    /// Distance of sample i from the curve left by the last FitRange call
+    /// </summary>
+    private float FitResidual(int i)
+    {
+        var u = fitTimes[i] / fitScale;
+        return (fitPositions[i] - (fitA + fitB * u + fitC * (u * u))).magnitude;
+    }
+
+    /// <summary>
+    /// Least-squares fit of fitPositions against fitTimes (relative to the centre time) for indices lo..hi,
+    /// skipping one index (-1 for none). Returns the velocity at the centre time.<br/>
+    /// Fits p = a + b*u + c*u^2 with u = t / fitScale; 3+ samples fit a quadratic, 2 fall back to a straight line.
+    /// Leaves the coefficients in fitA / fitB / fitC / fitScale for residual checks.
+    /// </summary>
+    private Vector3 FitRange(int lo, int hi, int skip)
+    {
+        // Normalise time so the sums stay well conditioned in floats
+        fitScale = 0f;
+        var n = 0;
+        for (var i = lo; i <= hi; i++)
+        {
+            if (i == skip) continue;
+            fitScale = Mathf.Max(fitScale, Mathf.Abs(fitTimes[i]));
+            n++;
+        }
+
+        if (n < 2) return Vector3.zero;
+        if (fitScale <= 0f) fitScale = 0.001f;
+
+        var s0 = 0f;
+        var s1 = 0f;
+        var s2 = 0f;
+        var s3 = 0f;
+        var s4 = 0f;
+        var p0 = Vector3.zero;
+        var p1 = Vector3.zero;
+        var p2 = Vector3.zero;
+        for (var i = lo; i <= hi; i++)
+        {
+            if (i == skip) continue;
+            var u = fitTimes[i] / fitScale;
+            var u2 = u * u;
+            s0 += 1f;
+            s1 += u;
+            s2 += u2;
+            s3 += u2 * u;
+            s4 += u2 * u2;
+            p0 += fitPositions[i];
+            p1 += fitPositions[i] * u;
+            p2 += fitPositions[i] * u2;
+        }
+
+        // Cramer's rule on the 3x3 normal equations
+        var det = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s3 * s2) + s2 * (s1 * s3 - s2 * s2);
+        if (n >= 3 && Mathf.Abs(det) > 0.000001f)
+        {
+            fitA = (p0 * (s2 * s4 - s3 * s3) - p1 * (s1 * s4 - s3 * s2) + p2 * (s1 * s3 - s2 * s2)) / det;
+            fitB = (s0 * (p1 * s4 - p2 * s3) - p0 * (s1 * s4 - s3 * s2) + s2 * (p2 * s1 - p1 * s2)) / det;
+            fitC = (s0 * (s2 * p2 - s3 * p1) - s1 * (s1 * p2 - s3 * p0) + s2 * (s1 * p1 - s2 * p0)) / det;
+            return fitB / fitScale;
+        }
+
+        // Straight line through the samples
+        var lineDet = s0 * s2 - s1 * s1;
+        if (Mathf.Abs(lineDet) <= 0.000001f) return Vector3.zero;
+
+        fitB = (p1 * s0 - p0 * s1) / lineDet;
+        fitA = (p0 - fitB * s1) / s0;
+        fitC = Vector3.zero;
+        return fitB / fitScale;
     }
 
     /// <summary>
@@ -360,6 +632,47 @@ public class ControllerTracker : UdonSharpBehaviour
 
         // Calculate the local offset using the inverse transformation
         return Quaternion.Inverse(trackingPointWorldRot) * (worldPosition - trackingPointWorldPos);
+    }
+
+    /// <summary>
+    /// Calculates a world rotation relative to a tracking point's newest rotation, for use with GetRotationAtTime
+    /// </summary>
+    public Quaternion CalculateLocalRotationFromWorldRotation(VRCPlayerApi.TrackingDataType dataType, Quaternion worldRotation)
+    {
+        if (!initialized) return Quaternion.identity;
+        return Quaternion.Inverse(GetRotation(dataType, currentIndex)) * worldRotation;
+    }
+
+    /// <summary>
+    /// Rotation of a tracking point at a given Time.timeAsDouble, blended between the two samples either side of it.<br/>
+    /// Times outside the history clamp to the newest or oldest sample.
+    /// </summary>
+    public Quaternion GetRotationAtTime(VRCPlayerApi.TrackingDataType dataType, double time)
+    {
+        if (!initialized || !Utilities.IsValid(timestamps)) return Quaternion.identity;
+
+        var newerIdx = currentIndex;
+        if (time >= timestamps[newerIdx])
+            return GetRotation(dataType, newerIdx);
+
+        for (var i = 0; i < bufferSize - 1; i++)
+        {
+            var olderIdx = (newerIdx - 1 + bufferSize) % bufferSize;
+            var olderTime = timestamps[olderIdx];
+
+            // Ran out of real history
+            if (olderTime <= 0d || olderTime >= timestamps[newerIdx]) break;
+
+            if (olderTime <= time)
+            {
+                var t = (float)((time - olderTime) / (timestamps[newerIdx] - olderTime));
+                return Quaternion.Slerp(GetRotation(dataType, olderIdx), GetRotation(dataType, newerIdx), t);
+            }
+
+            newerIdx = olderIdx;
+        }
+
+        return GetRotation(dataType, newerIdx);
     }
         
     /// <summary>
