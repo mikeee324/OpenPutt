@@ -8,9 +8,9 @@ using UnityEngine;
 /// </summary>
 public static class OpenPuttPalettePresets
 {
-    public static readonly string[] Names = { "Nord", "Dracula", "Gruvbox Dark", "Solarized Light", "Green", "Chalkboard", "Christmas" };
+    public static readonly string[] Names = { "Nord", "Dracula", "Gruvbox Dark", "Solarized Light", "Arctic", "Candy", "Green", "Chalkboard", "Ocean", "Cyber", "Synthwave", "Terminal", "Halloween", "Christmas" };
 
-    private static readonly Action<OpenPuttPalette>[] Loaders = { Nord, Dracula, GruvboxDark, SolarizedLight, Green, Chalkboard, Christmas };
+    private static readonly Action<OpenPuttPalette>[] Loaders = { Nord, Dracula, GruvboxDark, SolarizedLight, Arctic, Candy, Green, Chalkboard, Ocean, Cyber, Synthwave, Terminal, Halloween, Christmas };
 
     public static void Load(OpenPuttPalette p, int index)
     {
@@ -18,6 +18,7 @@ public static class OpenPuttPalettePresets
             Loaders[index](p);
     }
 
+    // Cool arctic blue-greys (the default)
     public static void Nord(OpenPuttPalette p)
     {
         p.surface = Hex("2E3440");
@@ -49,8 +50,11 @@ public static class OpenPuttPalettePresets
         p.outlineVariant = Hex("2E3440");
         p.inverseSurface = Hex("FFFFFF");
         p.inverseOnSurface = Hex("323232");
+        p.cornerRadiusScale = 1f;
+        p.borderWidthScale = 1f;
     }
 
+    // Purple-grey with bright pastel accents
     public static void Dracula(OpenPuttPalette p)
     {
         p.surface = Hex("282A36");
@@ -75,15 +79,18 @@ public static class OpenPuttPalettePresets
         p.warning = Hex("FFB86C");
         p.onWarning = Hex("282A36");
         p.error = Hex("FF5555");
-        p.onError = Hex("F8F8F2");
+        p.onError = Hex("282A36");
         p.frame = Hex("191A21");
         p.frameGlow = 1f;
         p.outline = Hex("6272A4");
         p.outlineVariant = Hex("44475A");
         p.inverseSurface = Hex("F8F8F2");
         p.inverseOnSurface = Hex("282A36");
+        p.cornerRadiusScale = 1f;
+        p.borderWidthScale = 1f;
     }
 
+    // Warm retro browns with amber highlights
     public static void GruvboxDark(OpenPuttPalette p)
     {
         p.surface = Hex("282828");
@@ -98,15 +105,15 @@ public static class OpenPuttPalettePresets
         p.primary = Hex("D79921");
         p.onPrimary = Hex("282828");
         p.secondary = Hex("458588");
-        p.onSecondary = Hex("EBDBB2");
+        p.onSecondary = Hex("1D2021");
         p.tertiary = Hex("689D6A");
-        p.onTertiary = Hex("EBDBB2");
+        p.onTertiary = Hex("1D2021");
         p.success = Hex("98971A");
         p.onSuccess = Hex("282828");
         p.successContainer = Hex("689D6A");
-        p.onSuccessContainer = Hex("EBDBB2");
+        p.onSuccessContainer = Hex("1D2021");
         p.warning = Hex("D65D0E");
-        p.onWarning = Hex("EBDBB2");
+        p.onWarning = Hex("1D2021");
         p.error = Hex("CC241D");
         p.onError = Hex("EBDBB2");
         p.frame = Hex("1D2021");
@@ -115,29 +122,32 @@ public static class OpenPuttPalettePresets
         p.outlineVariant = Hex("3C3836");
         p.inverseSurface = Hex("EBDBB2");
         p.inverseOnSurface = Hex("282828");
+        p.cornerRadiusScale = 1f;
+        p.borderWidthScale = 1f;
     }
 
+    // Light cream with blue highlights
     public static void SolarizedLight(OpenPuttPalette p)
     {
         p.surface = Hex("FDF6E3");
         p.surfaceContainerLow = Hex("E4DDC8");
         p.surfaceContainer = Hex("EEE8D5");
         p.surfaceContainerHigh = Hex("E4DDC8");
-        p.surfaceContainerHighest = Hex("F7F0DD");
+        p.surfaceContainerHighest = Hex("FFF9EA");
         p.surfaceBright = Hex("EEE8D5");
-        p.onSurface = Hex("586E75");
+        p.onSurface = Hex("073642");
         p.surfaceVariant = Hex("EEE8D5");
-        p.onSurfaceVariant = Hex("586E75");
-        p.primary = Hex("268BD2");
+        p.onSurfaceVariant = Hex("073642");
+        p.primary = Hex("1E6FA8");
         p.onPrimary = Hex("FFFFFF");
         p.secondary = Hex("2AA198");
-        p.onSecondary = Hex("FFFFFF");
+        p.onSecondary = Hex("073642");
         p.tertiary = Hex("6C71C4");
         p.onTertiary = Hex("FFFFFF");
         p.success = Hex("859900");
-        p.onSuccess = Hex("FFFFFF");
+        p.onSuccess = Hex("073642");
         p.successContainer = Hex("2AA198");
-        p.onSuccessContainer = Hex("FFFFFF");
+        p.onSuccessContainer = Hex("073642");
         p.warning = Hex("CB4B16");
         p.onWarning = Hex("FFFFFF");
         p.error = Hex("DC322F");
@@ -148,6 +158,80 @@ public static class OpenPuttPalettePresets
         p.outlineVariant = Hex("D9D2BC");
         p.inverseSurface = Hex("073642");
         p.inverseOnSurface = Hex("FDF6E3");
+        p.cornerRadiusScale = 1f;
+        p.borderWidthScale = 1f;
+    }
+
+    // Light icy blues
+    public static void Arctic(OpenPuttPalette p)
+    {
+        p.surface = Hex("EEF4F8");
+        p.surfaceContainerLow = Hex("D3E2EC");
+        p.surfaceContainer = Hex("E1ECF3");
+        p.surfaceContainerHigh = Hex("D3E2EC");
+        p.surfaceContainerHighest = Hex("F8FBFD");
+        p.surfaceBright = Hex("E4EEF4");
+        p.onSurface = Hex("1F3440");
+        p.surfaceVariant = Hex("E1ECF3");
+        p.onSurfaceVariant = Hex("1F3440");
+        p.primary = Hex("2B6FA8");
+        p.onPrimary = Hex("FFFFFF");
+        p.secondary = Hex("5AB0E0");
+        p.onSecondary = Hex("1F3440");
+        p.tertiary = Hex("2B6FA8");
+        p.onTertiary = Hex("FFFFFF");
+        p.success = Hex("1F8A7A");
+        p.onSuccess = Hex("FFFFFF");
+        p.successContainer = Hex("A9D8EE");
+        p.onSuccessContainer = Hex("1F3440");
+        p.warning = Hex("E08A3C");
+        p.onWarning = Hex("1F3440");
+        p.error = Hex("C23A45");
+        p.onError = Hex("FFFFFF");
+        p.frame = Hex("C3D6E2");
+        p.frameGlow = 0.3f;
+        p.outline = Hex("A9C3D3");
+        p.outlineVariant = Hex("D3E2EC");
+        p.inverseSurface = Hex("1F3440");
+        p.inverseOnSurface = Hex("EEF4F8");
+        p.cornerRadiusScale = 1.3f;
+        p.borderWidthScale = 1f;
+    }
+
+    // Light pastel pinks and mint
+    public static void Candy(OpenPuttPalette p)
+    {
+        p.surface = Hex("FFF0F6");
+        p.surfaceContainerLow = Hex("FFD3E6");
+        p.surfaceContainer = Hex("FFE2EF");
+        p.surfaceContainerHigh = Hex("FFD3E6");
+        p.surfaceContainerHighest = Hex("FFF9FC");
+        p.surfaceBright = Hex("FFE4F0");
+        p.onSurface = Hex("4A2340");
+        p.surfaceVariant = Hex("FFE2EF");
+        p.onSurfaceVariant = Hex("4A2340");
+        p.primary = Hex("C93573");
+        p.onPrimary = Hex("FFFFFF");
+        p.secondary = Hex("7FC8F8");
+        p.onSecondary = Hex("4A2340");
+        p.tertiary = Hex("9B3FD1");
+        p.onTertiary = Hex("FFFFFF");
+        p.success = Hex("1A7DBA");
+        p.onSuccess = Hex("FFFFFF");
+        p.successContainer = Hex("B8E8D6");
+        p.onSuccessContainer = Hex("4A2340");
+        p.warning = Hex("F59E0B");
+        p.onWarning = Hex("4A2340");
+        p.error = Hex("D63445");
+        p.onError = Hex("FFFFFF");
+        p.frame = Hex("FFB3D1");
+        p.frameGlow = 0.3f;
+        p.outline = Hex("F4A3C4");
+        p.outlineVariant = Hex("FFD3E6");
+        p.inverseSurface = Hex("4A2340");
+        p.inverseOnSurface = Hex("FFF0F6");
+        p.cornerRadiusScale = 1.6f;
+        p.borderWidthScale = 1f;
     }
 
     // Deep forest greens, cream text and a brass highlight
@@ -182,6 +266,8 @@ public static class OpenPuttPalettePresets
         p.outlineVariant = Hex("15291F");
         p.inverseSurface = Hex("F4F1E8");
         p.inverseOnSurface = Hex("1E3A2F");
+        p.cornerRadiusScale = 1f;
+        p.borderWidthScale = 1f;
     }
 
     // Grey slate, chalk-white text, coloured chalk accents and a light oak frame
@@ -216,31 +302,214 @@ public static class OpenPuttPalettePresets
         p.outlineVariant = Hex("232626");
         p.inverseSurface = Hex("EDEDE6");
         p.inverseOnSurface = Hex("2B2E2E");
+        p.cornerRadiusScale = 0.5f;
+        p.borderWidthScale = 1f;
     }
 
+    // Deep teal water with coral highlights
+    public static void Ocean(OpenPuttPalette p)
+    {
+        p.surface = Hex("0B2433");
+        p.surfaceContainerLow = Hex("071A26");
+        p.surfaceContainer = Hex("0F3042");
+        p.surfaceContainerHigh = Hex("12384C");
+        p.surfaceContainerHighest = Hex("113A4F");
+        p.surfaceBright = Hex("16465E");
+        p.onSurface = Hex("EAF6FA");
+        p.surfaceVariant = Hex("0F3042");
+        p.onSurfaceVariant = Hex("EAF6FA");
+        p.primary = Hex("FF7F6B");
+        p.onPrimary = Hex("0B2433");
+        p.secondary = Hex("4FD1C5");
+        p.onSecondary = Hex("0B2433");
+        p.tertiary = Hex("4FD1C5");
+        p.onTertiary = Hex("0B2433");
+        p.success = Hex("4FD1C5");
+        p.onSuccess = Hex("0B2433");
+        p.successContainer = Hex("8FB8DE");
+        p.onSuccessContainer = Hex("0B2433");
+        p.warning = Hex("F2C14E");
+        p.onWarning = Hex("0B2433");
+        p.error = Hex("E5484D");
+        p.onError = Hex("0B2433");
+        p.frame = Hex("071A26");
+        p.frameGlow = 1f;
+        p.outline = Hex("2A6F8A");
+        p.outlineVariant = Hex("071A26");
+        p.inverseSurface = Hex("EAF6FA");
+        p.inverseOnSurface = Hex("0B2433");
+        p.cornerRadiusScale = 1f;
+        p.borderWidthScale = 1f;
+    }
+
+    // Near-black with neon cyan and magenta, and a glowing frame
+    public static void Cyber(OpenPuttPalette p)
+    {
+        p.surface = Hex("0A0E1A");
+        p.surfaceContainerLow = Hex("05070F");
+        p.surfaceContainer = Hex("111827");
+        p.surfaceContainerHigh = Hex("141C2E");
+        p.surfaceContainerHighest = Hex("0E1525");
+        p.surfaceBright = Hex("18223B");
+        p.onSurface = Hex("E6F7FF");
+        p.surfaceVariant = Hex("0F1626");
+        p.onSurfaceVariant = Hex("E6F7FF");
+        p.primary = Hex("00E5FF");
+        p.onPrimary = Hex("05070F");
+        p.secondary = Hex("FF2BD6");
+        p.onSecondary = Hex("05070F");
+        p.tertiary = Hex("FF2BD6");
+        p.onTertiary = Hex("05070F");
+        p.success = Hex("39FF88");
+        p.onSuccess = Hex("05070F");
+        p.successContainer = Hex("5B8CFF");
+        p.onSuccessContainer = Hex("05070F");
+        p.warning = Hex("FFB000");
+        p.onWarning = Hex("05070F");
+        p.error = Hex("FF3864");
+        p.onError = Hex("05070F");
+        p.frame = Hex("00E5FF");
+        p.frameGlow = 1.5f;
+        p.outline = Hex("00E5FF");
+        p.outlineVariant = Hex("FF2BD6");
+        p.inverseSurface = Hex("E6F7FF");
+        p.inverseOnSurface = Hex("0A0E1A");
+        p.cornerRadiusScale = 0.25f;
+        p.borderWidthScale = 1.5f;
+    }
+
+    // Purple sunset with hot pink, orange and cyan
+    public static void Synthwave(OpenPuttPalette p)
+    {
+        p.surface = Hex("1A1033");
+        p.surfaceContainerLow = Hex("120A26");
+        p.surfaceContainer = Hex("241546");
+        p.surfaceContainerHigh = Hex("2A1A52");
+        p.surfaceContainerHighest = Hex("21144A");
+        p.surfaceBright = Hex("2E1D63");
+        p.onSurface = Hex("F9F0FF");
+        p.surfaceVariant = Hex("241546");
+        p.onSurfaceVariant = Hex("F9F0FF");
+        p.primary = Hex("FF6AD5");
+        p.onPrimary = Hex("1A1033");
+        p.secondary = Hex("FF9E3D");
+        p.onSecondary = Hex("1A1033");
+        p.tertiary = Hex("FFD166");
+        p.onTertiary = Hex("1A1033");
+        p.success = Hex("2DE2E6");
+        p.onSuccess = Hex("1A1033");
+        p.successContainer = Hex("A99BFF");
+        p.onSuccessContainer = Hex("1A1033");
+        p.warning = Hex("FF9E3D");
+        p.onWarning = Hex("1A1033");
+        p.error = Hex("FF3F6C");
+        p.onError = Hex("1A1033");
+        p.frame = Hex("FF6AD5");
+        p.frameGlow = 1.2f;
+        p.outline = Hex("7B4DFF");
+        p.outlineVariant = Hex("2DE2E6");
+        p.inverseSurface = Hex("F9F0FF");
+        p.inverseOnSurface = Hex("1A1033");
+        p.cornerRadiusScale = 1f;
+        p.borderWidthScale = 1f;
+    }
+
+    // Green phosphor on black
+    public static void Terminal(OpenPuttPalette p)
+    {
+        p.surface = Hex("050A05");
+        p.surfaceContainerLow = Hex("020502");
+        p.surfaceContainer = Hex("0A140A");
+        p.surfaceContainerHigh = Hex("0D1A0D");
+        p.surfaceContainerHighest = Hex("081008");
+        p.surfaceBright = Hex("102010");
+        p.onSurface = Hex("5CFF85");
+        p.surfaceVariant = Hex("0A140A");
+        p.onSurfaceVariant = Hex("5CFF85");
+        p.primary = Hex("33FF66");
+        p.onPrimary = Hex("020502");
+        p.secondary = Hex("1FAA44");
+        p.onSecondary = Hex("020502");
+        p.tertiary = Hex("B6FFC8");
+        p.onTertiary = Hex("020502");
+        p.success = Hex("B6FFC8");
+        p.onSuccess = Hex("020502");
+        p.successContainer = Hex("1F7A3A");
+        p.onSuccessContainer = Hex("D8FFE2");
+        p.warning = Hex("FFB000");
+        p.onWarning = Hex("020502");
+        p.error = Hex("FF5F56");
+        p.onError = Hex("020502");
+        p.frame = Hex("0D1A0D");
+        p.frameGlow = 1f;
+        p.outline = Hex("1FAA44");
+        p.outlineVariant = Hex("0D1A0D");
+        p.inverseSurface = Hex("5CFF85");
+        p.inverseOnSurface = Hex("020502");
+        p.cornerRadiusScale = 0f;
+        p.borderWidthScale = 1.5f;
+    }
+
+    // Midnight purple with pumpkin orange and slime green
+    public static void Halloween(OpenPuttPalette p)
+    {
+        p.surface = Hex("17111C");
+        p.surfaceContainerLow = Hex("0E0A12");
+        p.surfaceContainer = Hex("221A29");
+        p.surfaceContainerHigh = Hex("2A2032");
+        p.surfaceContainerHighest = Hex("1F1726");
+        p.surfaceBright = Hex("2C2136");
+        p.onSurface = Hex("F4EDE4");
+        p.surfaceVariant = Hex("221A29");
+        p.onSurfaceVariant = Hex("F4EDE4");
+        p.primary = Hex("FF7A1A");
+        p.onPrimary = Hex("17111C");
+        p.secondary = Hex("9B5DE5");
+        p.onSecondary = Hex("FFFFFF");
+        p.tertiary = Hex("FF7A1A");
+        p.onTertiary = Hex("17111C");
+        p.success = Hex("7BD389");
+        p.onSuccess = Hex("17111C");
+        p.successContainer = Hex("B79CED");
+        p.onSuccessContainer = Hex("17111C");
+        p.warning = Hex("FFC145");
+        p.onWarning = Hex("17111C");
+        p.error = Hex("E23D3D");
+        p.onError = Hex("FFFFFF");
+        p.frame = Hex("FF7A1A");
+        p.frameGlow = 0.6f;
+        p.outline = Hex("FF7A1A");
+        p.outlineVariant = Hex("9B5DE5");
+        p.inverseSurface = Hex("F4EDE4");
+        p.inverseOnSurface = Hex("17111C");
+        p.cornerRadiusScale = 1f;
+        p.borderWidthScale = 1f;
+    }
+
+    // Evergreen panels, gold highlights and borders, cranberry accents
     public static void Christmas(OpenPuttPalette p)
     {
         p.surface = Hex("14241B");
-        p.surfaceContainerLow = Hex("7A1F2B");
-        p.surfaceContainer = Hex("8E2A35");
+        p.surfaceContainerLow = Hex("0F1C15");
+        p.surfaceContainer = Hex("1A3326");
         p.surfaceContainerHigh = Hex("1A3326");
         p.surfaceContainerHighest = Hex("1F4A35");
         p.surfaceBright = Hex("285A42");
         p.onSurface = Hex("F5F1E6");
-        p.surfaceVariant = Hex("8E2A35");
+        p.surfaceVariant = Hex("1A3326");
         p.onSurfaceVariant = Hex("F5F1E6");
         p.primary = Hex("D4A537");
         p.onPrimary = Hex("2A1B0E");
-        p.secondary = Hex("D4A537");
-        p.onSecondary = Hex("2A1B0E");
+        p.secondary = Hex("C23B4B");
+        p.onSecondary = Hex("F5F1E6");
         p.tertiary = Hex("D4A537");
         p.onTertiary = Hex("2A1B0E");
-        p.success = Hex("3E7FA3");
-        p.onSuccess = Hex("F5F1E6");
-        p.successContainer = Hex("6B8F66");
-        p.onSuccessContainer = Hex("F5F1E6");
+        p.success = Hex("4C93BE");
+        p.onSuccess = Hex("14241B");
+        p.successContainer = Hex("A8C49A");
+        p.onSuccessContainer = Hex("14241B");
         p.warning = Hex("E08A3C");
-        p.onWarning = Hex("F5F1E6");
+        p.onWarning = Hex("2A1B0E");
         p.error = Hex("B23A48");
         p.onError = Hex("F5F1E6");
         p.frame = Hex("FFFFFF");
@@ -249,6 +518,8 @@ public static class OpenPuttPalettePresets
         p.outlineVariant = Hex("D4A537");
         p.inverseSurface = Hex("F5F1E6");
         p.inverseOnSurface = Hex("2A1B0E");
+        p.cornerRadiusScale = 1f;
+        p.borderWidthScale = 1f;
     }
 
     private static Color Hex(string hex)

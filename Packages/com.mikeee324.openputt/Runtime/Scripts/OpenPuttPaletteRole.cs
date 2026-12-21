@@ -84,8 +84,16 @@ namespace dev.mikeee324.OpenPutt
 
             var sources = new System.Collections.Generic.List<Material>();
             var targets = new System.Collections.Generic.List<Material>();
-            AddThemed(palette, palette.outlineMaterials, sources, targets, m => m.SetColor(BorderColourId, palette.outline));
-            AddThemed(palette, palette.outlineVariantMaterials, sources, targets, m => m.SetColor(BorderColourId, palette.outlineVariant));
+            AddThemed(palette, palette.outlineMaterials, sources, targets, m =>
+            {
+                m.SetColor(BorderColourId, palette.outline);
+                ApplyShape(palette, m);
+            });
+            AddThemed(palette, palette.outlineVariantMaterials, sources, targets, m =>
+            {
+                m.SetColor(BorderColourId, palette.outlineVariant);
+                ApplyShape(palette, m);
+            });
             AddThemed(palette, palette.frameMaterials, sources, targets, m =>
             {
                 m.SetColor(ColourId, palette.frame);
@@ -129,6 +137,12 @@ namespace dev.mikeee324.OpenPutt
                 }
             }
 
+            // Masked UI draws with cached stencil copies of its material, which keep the old colours until rebuilt
+            StencilMaterial.ClearAll();
+            foreach (var root in palette.gameObject.scene.GetRootGameObjects())
+                foreach (var graphic in root.GetComponentsInChildren<Graphic>(true))
+                    graphic.SetMaterialDirty();
+
             // Runtime-spawned UI (callouts) looks its material up through these
             var newSources = sources.ToArray();
             var newTargets = targets.ToArray();
@@ -154,6 +168,7 @@ namespace dev.mikeee324.OpenPutt
 
                 // Theme a scratch copy to see whether the source already matches
                 var preview = new Material(source);
+                preview.name = source.name;
                 theme(preview);
                 var path = ThemedMaterialPath(palette, source);
                 var copy = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -188,9 +203,34 @@ namespace dev.mikeee324.OpenPutt
             }
         }
 
+        private static readonly int CornerRadiusId = Shader.PropertyToID("_CornerRadius");
+        private static readonly int BorderWidthId = Shader.PropertyToID("_BorderWidth");
+
+        // Scales a fresh copy of the source material, so applying twice doesn't compound
+        private static void ApplyShape(OpenPuttPalette palette, Material material)
+        {
+            if (material.HasProperty(BorderWidthId))
+                material.SetFloat(BorderWidthId, material.GetFloat(BorderWidthId) * palette.borderWidthScale);
+
+            var fixedShape = palette.fixedShapeMaterials != null && System.Array.Exists(palette.fixedShapeMaterials, m => m != null && m.name == material.name);
+            if (!fixedShape && material.HasProperty(CornerRadiusId))
+                material.SetVector(CornerRadiusId, material.GetVector(CornerRadiusId) * palette.cornerRadiusScale);
+        }
+
         private static bool MaterialsMatch(Material a, Material b)
         {
-            return a.shader == b.shader && ColourMatches(a, b, BorderColourId) && ColourMatches(a, b, ColourId) && ColourMatches(a, b, EmissionColourId);
+            return a.shader == b.shader && ColourMatches(a, b, BorderColourId) && ColourMatches(a, b, ColourId) && ColourMatches(a, b, EmissionColourId)
+                && FloatMatches(a, b, BorderWidthId) && VectorMatches(a, b, CornerRadiusId);
+        }
+
+        private static bool FloatMatches(Material a, Material b, int id)
+        {
+            return !a.HasProperty(id) || !b.HasProperty(id) || Mathf.Abs(a.GetFloat(id) - b.GetFloat(id)) < 0.0001f;
+        }
+
+        private static bool VectorMatches(Material a, Material b, int id)
+        {
+            return !a.HasProperty(id) || !b.HasProperty(id) || (a.GetVector(id) - b.GetVector(id)).sqrMagnitude < 0.0000001f;
         }
 
         // Loose compare so a colour that round-trips through linear space still counts as unchanged

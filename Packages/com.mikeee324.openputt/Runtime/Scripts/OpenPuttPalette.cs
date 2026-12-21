@@ -103,6 +103,15 @@ namespace dev.mikeee324.OpenPutt
         [OpenPuttFoldoutGroup("Borders"), Tooltip("Rounded-rect UI materials whose border uses outlineVariant")]
         public Material[] outlineVariantMaterials;
 
+        [OpenPuttFoldoutGroup("Shape"), Range(0f, 2f), Tooltip("Multiplies the corner radius of every rounded-rect UI material (0 = square corners)")]
+        public float cornerRadiusScale = 1f;
+
+        [OpenPuttFoldoutGroup("Shape"), Range(0f, 3f), Tooltip("Multiplies the border thickness of every rounded-rect UI material (0 = no borders)")]
+        public float borderWidthScale = 1f;
+
+        [OpenPuttFoldoutGroup("Shape"), Tooltip("Materials that keep their corner radius, like round slider handles and the score circle")]
+        public Material[] fixedShapeMaterials;
+
         /// <summary>
         /// Package materials and the palette's themed copies of them, filled in the editor
         /// </summary>
