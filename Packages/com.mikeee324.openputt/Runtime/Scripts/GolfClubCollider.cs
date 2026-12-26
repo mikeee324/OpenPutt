@@ -2,8 +2,6 @@ using System;
 using com.dev.mikeee324.OpenPutt;
 using UdonSharp;
 using UnityEngine;
-using UnityEngine.Diagnostics;
-using UnityEngine.Serialization;
 using VRC.SDKBase;
 
 namespace dev.mikeee324.OpenPutt
@@ -68,16 +66,6 @@ namespace dev.mikeee324.OpenPutt
         [OpenPuttFoldoutGroup("Club Head References / Settings")]
         [Tooltip("How much the collider can be scaled up depending on its current velocity")]
         public Vector3 maxSpeedScale = new Vector3(3, 1, 1);
-
-        // How long the ball waits after contact before it actually launches.
-        //
-        // TUNING: the hit is always measured around the moment of contact (see contactFitWindowSeconds),
-        // so this no longer changes speed or aim - it only holds the launch back. Leave at 0.
-        //
-        // Only affects club-to-ball contact - nothing else reads it.
-        [OpenPuttFoldoutGroup("Settings")]
-        [Range(0f, 0.05f), Tooltip("Holds the ball launch back after contact. Speed and aim are measured at contact either way, so this only adds delay. 0 = launch on the contact frame.")]
-        public float hitAimDelaySeconds = 0f;
 
         // Width of the slice of swing measured around the moment of contact.
         //
@@ -179,15 +167,23 @@ namespace dev.mikeee324.OpenPutt
         private Vector3 ballPositionBeforeStep;
 
         /// <summary>
-        /// True while a detected hit is waiting out hitAimDelaySeconds before being passed to the ball.
+        /// Club head centre at the start of the frame segment the contact was found in - tells which side of the head the ball was on.
         /// </summary>
-        private bool hitPending;
+        private Vector3 hitClubCentreBeforeContact;
 
         /// <summary>
-        /// Time.time when the pending hit was detected. The velocity window is anchored to this rather
-        /// than to whatever frame the hit ends up being applied on.
+        /// Which side of the head has been facing the ball while the club sits near it: +1 = the face side, -1 = the other side.
+        /// Averaged over LINE_UP_MEMORY_SECONDS, so it says which way the player is lining up to hit.
         /// </summary>
-        private float hitTime;
+        private float lineUpSide;
+
+        private const float LINE_UP_RANGE = 0.3f;
+        private const float LINE_UP_MEMORY_SECONDS = 0.5f;
+
+        /// <summary>
+        /// True while a detected hit is waiting for the next PostLateUpdate to be passed to the ball.
+        /// </summary>
+        private bool hitPending;
 
         /// <summary>
         /// Club head position in the tracked hand's local space, worked out when the hit is applied
@@ -227,11 +223,6 @@ namespace dev.mikeee324.OpenPutt
 
         [NonSerialized]
         private AnimationCurve easeInOut = AnimationCurve.EaseInOut(0, 0, 1, 1);
-
-        /// <summary>
-        /// Tracks the last frames velocity absolutely (filtering out Vector3.zero and small moves)
-        /// </summary>
-        private Vector3 FrameVelocity { get; set; }
 
         /// <summary>
         /// Tracks the last frames velocity with some smoothing (filtering out Vector3.zero and small moves)
@@ -391,6 +382,7 @@ namespace dev.mikeee324.OpenPutt
             hitPending = false;
             nextHitAllowedTime = -1f;
             armedTime = Time.time;
+            lineUpSide = 0f;
             armedNearBall = Utilities.IsValid(golfBall) && Utilities.IsValid(putterTarget)
                             && Vector3.Distance(putterTarget.transform.TransformPoint(putterTarget.center), golfBall.transform.position) < armGuardDistance;
 
@@ -404,15 +396,6 @@ namespace dev.mikeee324.OpenPutt
             MoveToClubWithoutVelocity();
         }
 
-        private void OnDisable()
-        {
-            framesSinceClubArmed = 0;
-            golfClubHeadCollider.isTrigger = true;
-            clubIsTouchingBall = false;
-            hitPending = false;
-            nextHitAllowedTime = -1f;
-        }
-
         /// <summary>
         /// Resizes collider to match the club head size. Also scales the collider based on the speed of the club head. Faster speeds will make the collider larger.
         /// </summary>
@@ -421,18 +404,10 @@ namespace dev.mikeee324.OpenPutt
             if (!Utilities.IsValid(golfClubHeadCollider))
                 return;
 
-            var speed = FrameVelocitySmoothedForScaling.magnitude;
-
-            if (!CanTrackVelocity)
-                speed = 0f;
-
-            if (speed <= 0f || float.IsNaN(speed) || float.IsInfinity(speed))
-                speed = 0f;
-
             if (maxSpeedForScaling <= 0f)
                 maxSpeedForScaling = 10f;
 
-            speed = easeInOut.Evaluate(speed / maxSpeedForScaling);
+            var speed = easeInOut.Evaluate(FrameVelocitySmoothedForScaling.magnitude / maxSpeedForScaling);
 
             var colliderSize = !Utilities.IsValid(targetOverride) ? putterTarget.size : new Vector3(.05f, .3f, .1f);
             var colliderCenter = !Utilities.IsValid(targetOverride) ? putterTarget.center : Vector3.zero;
@@ -552,7 +527,6 @@ namespace dev.mikeee324.OpenPutt
             // Skip velocity smoothing on first frame only
             if (!CanTrackVelocity)
             {
-                FrameVelocity = Vector3.zero;
                 FrameVelocitySmoothed = Vector3.zero;
                 FrameVelocitySmoothedForScaling = Vector3.zero;
                 return;
@@ -562,7 +536,6 @@ namespace dev.mikeee324.OpenPutt
             var t = 1f - Mathf.Exp(-60f * Time.deltaTime);
             var tScaling = 1f - Mathf.Exp(-30f * Time.deltaTime);
 
-            FrameVelocity = currFrameVelocity.Sanitized();
             FrameVelocitySmoothed = Vector3.Lerp(FrameVelocitySmoothed, currFrameVelocity, t).Sanitized();
             FrameVelocitySmoothedForScaling = Vector3.Lerp(FrameVelocitySmoothedForScaling, currFrameVelocity, tScaling).Sanitized();
         }
@@ -578,13 +551,35 @@ namespace dev.mikeee324.OpenPutt
             // Scale club collider based on current smoothed speed
             ResizeClubCollider();
 
-            // If the ball has not been hit, we do nothing
-            if (!hitPending) return;
+            if (hitPending)
+                ApplyPendingHit();
+            else
+                UpdateLineUpSide();
+        }
 
-            // Optional extra hold before launching - the measurement is anchored to contact time either way
-            if (Time.time - hitTime < hitAimDelaySeconds) return;
+        /// <summary>
+        /// Club face direction flattened against up. The face points along the club's right vector in the left hand, and its negative in the right hand.
+        /// </summary>
+        private Vector3 GetFlatFaceDirection(Vector3 clubRight, Vector3 up)
+        {
+            var face = golfClub.CurrentHand == VRC_Pickup.PickupHand.Left ? clubRight : -clubRight;
+            return golfBall.gravityMagnitude > .01f ? face.FlattenDirection(up) : face.normalized;
+        }
 
-            ApplyPendingHit();
+        /// <summary>
+        /// Follows which side of the head faces the ball while the club is close to it.
+        /// </summary>
+        private void UpdateLineUpSide()
+        {
+            if (golfClub.CurrentHand == VRC_Pickup.PickupHand.None || !Utilities.IsValid(golfBall))
+                return;
+
+            var toBall = golfBall.transform.position - putterTarget.transform.TransformPoint(putterTarget.center);
+            if (toBall.sqrMagnitude > LINE_UP_RANGE * LINE_UP_RANGE)
+                return;
+
+            var side = Vector3.Dot(GetFlatFaceDirection(putterTarget.transform.right, -golfBall.gravityDirection), toBall) >= 0f ? 1f : -1f;
+            lineUpSide = Mathf.Lerp(lineUpSide, side, 1f - Mathf.Exp(-Time.deltaTime / LINE_UP_MEMORY_SECONDS));
         }
 
         /// <summary>
@@ -594,7 +589,6 @@ namespace dev.mikeee324.OpenPutt
         private void BeginHit()
         {
             hitPending = true;
-            hitTime = Time.time;
             hitHand = golfClub.CurrentHand == VRC_Pickup.PickupHand.Left ? VRCPlayerApi.TrackingDataType.LeftHand : VRCPlayerApi.TrackingDataType.RightHand;
             hitBallPosition = ballPositionBeforeStep;
         }
@@ -631,6 +625,7 @@ namespace dev.mikeee324.OpenPutt
                 {
                     bestDistance = distance;
                     bestTime = olderTime + (lastPositionTimes[newerIndex] - olderTime) * fraction;
+                    hitClubCentreBeforeContact = segmentStart;
                 }
 
                 newerIndex = olderIndex;
@@ -804,6 +799,10 @@ namespace dev.mikeee324.OpenPutt
             var faceAngleDiffToDirection = 1f;
             LastKnownHitDirBias = 0;
 
+            // Only for the debug log
+            var pathFlipped = false;
+            var usedLineUpSide = false;
+
             if (isAttachedToClub)
             {
                 // Work out which way the club head is facing (And correct if player is holding it backwards)
@@ -815,9 +814,7 @@ namespace dev.mikeee324.OpenPutt
                     if (hasFreshContact)
                         clubRight = tracker.GetRotationAtTime(hitHand, hitContactTime) * hitClubLocalRotation * Vector3.right;
 
-                    // The face points along the club's right vector in the left hand, and its negative in the right hand
-                    faceDirection = golfClub.CurrentHand == VRC_Pickup.PickupHand.Left ? clubRight : -clubRight;
-                    faceDirection = hasGravity ? faceDirection.FlattenDirection(surfaceUp) : faceDirection.normalized;
+                    faceDirection = GetFlatFaceDirection(clubRight, surfaceUp);
                 }
 
                 if (overrideClubDirection.sqrMagnitude > 0f)
@@ -826,19 +823,40 @@ namespace dev.mikeee324.OpenPutt
                 else if (!usingLatchedHit)
                     faceDirection = flatDirectionOfTravel;
 
+                if (hasFreshContact && faceDirection.sqrMagnitude > 0f)
+                {
+                    // Which side of the head the ball sat on before contact. On slow, wobbly hits the measured
+                    // path is mostly noise, so it mustn't decide which way the face is pushing.
+                    var contactSide = Vector3.Dot(faceDirection, hitBallPosition - hitClubCentreBeforeContact);
+
+                    // Club beside the ball rather than behind it - fall back on the side that's been facing the ball
+                    var ballRadius = Utilities.IsValid(ballCollider) ? ballCollider.radius * ballCollider.transform.lossyScale.x : 0.02f;
+                    if (Mathf.Abs(contactSide) < ballRadius && Mathf.Abs(lineUpSide) > 0.5f)
+                    {
+                        contactSide = lineUpSide;
+                        usedLineUpSide = true;
+                    }
+
+                    var hitSide = contactSide >= 0f ? faceDirection : -faceDirection;
+
+                    // The ball can only leave away from the club, so mirror a path that points back into it
+                    if (Vector3.Dot(flatDirectionOfTravel, hitSide) < 0f)
+                    {
+                        directionOfTravel = Vector3.Reflect(directionOfTravel, hitSide);
+                        flatDirectionOfTravel = Vector3.Reflect(flatDirectionOfTravel, hitSide);
+                        pathFlipped = true;
+                    }
+                }
+
                 if (faceDirection.sqrMagnitude > 0f)
                 {
                     faceAngleDiffToDirection = Vector3.Dot(faceDirection, flatDirectionOfTravel);
-                    if (golfClub.ClubType == GolfClubType.Putter || !hasGravity)
-                    {
-                        // Putter can hit with both sides - check if the player used the "backside"
-                        var oppositeAngle = Vector3.Dot(-faceDirection, flatDirectionOfTravel);
 
-                        if (oppositeAngle > faceAngleDiffToDirection)
-                        {
-                            faceDirection = -faceDirection;
-                            faceAngleDiffToDirection = oppositeAngle;
-                        }
+                    // Putter can hit with both sides - check if the player used the "backside"
+                    if ((golfClub.ClubType == GolfClubType.Putter || !hasGravity) && faceAngleDiffToDirection < 0f)
+                    {
+                        faceDirection = -faceDirection;
+                        faceAngleDiffToDirection = -faceAngleDiffToDirection;
                     }
 
                     // Stuff we can only do if people aren't hitting balls at stupid angles
@@ -914,12 +932,8 @@ namespace dev.mikeee324.OpenPutt
             if (velocity.magnitude < golfBall.minBallHitSpeed)
                 return;
 
-            // Clamp min velocity (we used to just return here, but maybe this is better than the ball not moving?)
-            //if (velocity.magnitude < golfBall.minBallSpeed)
-            //    velocity = directionOfTravel * golfBall.minBallSpeed;
-
             if (openPutt.debugMode)
-                OpenPuttUtils.Log(this, $"Ball has been hit! Velocity:{velocity.magnitude}{LastKnownHitType} Fit({tracker.LastFitSampleCount} samples, {tracker.LastFitSpanSeconds * 1000f:F0}ms, spike:{tracker.LastFitRejectedSpike}, contact {(Time.timeAsDouble - hitContactTime) * 1000d:F0}ms ago, armed {(Time.time - armedTime) * 1000f:F0}ms ago{(armedNearBall ? " near ball" : "")}) Loft({golfClub.ClubType.GetTypicalLoft()}) SideSpin({sideSpin}) DirectionOfTravel({directionOfTravel}) FaceAngle({faceAngleDiffToDirection})");
+                OpenPuttUtils.Log(this, $"Ball has been hit! Velocity:{velocity.magnitude}{LastKnownHitType} Fit({tracker.LastFitSampleCount} samples, {tracker.LastFitSpanSeconds * 1000f:F0}ms, spike:{tracker.LastFitRejectedSpike}, contact {(Time.timeAsDouble - hitContactTime) * 1000d:F0}ms ago, armed {(Time.time - armedTime) * 1000f:F0}ms ago{(armedNearBall ? " near ball" : "")}{(pathFlipped ? ", path flipped" : "")}, line-up side {lineUpSide:F2}{(usedLineUpSide ? " used" : "")}) Loft({golfClub.ClubType.GetTypicalLoft()}) SideSpin({sideSpin}) DirectionOfTravel({directionOfTravel}) FaceAngle({faceAngleDiffToDirection})");
 
             LastKnownHitVelocity = velocity.magnitude;
 
@@ -971,7 +985,6 @@ namespace dev.mikeee324.OpenPutt
             }
 
             // Reset stored velocities
-            FrameVelocity = Vector3.zero;
             FrameVelocitySmoothed = Vector3.zero;
             FrameVelocitySmoothedForScaling = Vector3.zero;
 

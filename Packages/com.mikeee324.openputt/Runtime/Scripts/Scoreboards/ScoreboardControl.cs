@@ -42,7 +42,7 @@ namespace dev.mikeee324.OpenPutt
         // saved player data ever held a frame count.
         DevTrackingRewindMs = 114,
         DevTrackingSmoothingMs = 115,
-        DevHitAimDelayMs = 116,
+        // 116 was the hit aim delay slider, removed once hits were measured at contact time
         DevMinTimeBetweenHitsMs = 117,
         DevBallSnapSteps = 118,
 
@@ -268,7 +268,6 @@ namespace dev.mikeee324.OpenPutt
                 case SettingId.DevBallADrag: return Player.golfBall.BallAngularDrag;
                 case SettingId.DevTrackingRewindMs: return OpenPutt.controllerTracker.trackingRewindSeconds * 1000f;
                 case SettingId.DevTrackingSmoothingMs: return OpenPutt.controllerTracker.trackingSmoothingSeconds * 1000f;
-                case SettingId.DevHitAimDelayMs: return Player.golfClubHead.hitAimDelaySeconds * 1000f;
                 case SettingId.DevMinTimeBetweenHitsMs: return Player.golfClubHead.minSecondsBetweenHits * 1000f;
                 case SettingId.DevBallSnapSteps: return Player.golfBall.snapMinGroundedSteps;
             }
@@ -292,7 +291,6 @@ namespace dev.mikeee324.OpenPutt
                 case SettingId.DevBallADrag: Player.golfBall.BallAngularDrag = v; break;
                 case SettingId.DevTrackingRewindMs: OpenPutt.controllerTracker.trackingRewindSeconds = v / 1000f; break;
                 case SettingId.DevTrackingSmoothingMs: OpenPutt.controllerTracker.trackingSmoothingSeconds = v / 1000f; break;
-                case SettingId.DevHitAimDelayMs: Player.golfClubHead.hitAimDelaySeconds = v / 1000f; break;
                 case SettingId.DevMinTimeBetweenHitsMs: Player.golfClubHead.minSecondsBetweenHits = v / 1000f; break;
                 case SettingId.DevBallSnapSteps: Player.golfBall.snapMinGroundedSteps = Mathf.RoundToInt(v); break;
             }
@@ -321,7 +319,6 @@ namespace dev.mikeee324.OpenPutt
                 case SettingId.DevBallADrag: Player.golfBall.BallAngularDrag = Player.golfBall.DefaultBallAngularDrag; break;
                 case SettingId.DevTrackingRewindMs: OpenPutt.controllerTracker.trackingRewindSeconds = 0f; break;
                 case SettingId.DevTrackingSmoothingMs: OpenPutt.controllerTracker.trackingSmoothingSeconds = 0.022f; break;
-                case SettingId.DevHitAimDelayMs: Player.golfClubHead.hitAimDelaySeconds = 0f; break;
                 case SettingId.DevMinTimeBetweenHitsMs: Player.golfClubHead.minSecondsBetweenHits = 0.1f; break;
                 case SettingId.DevBallSnapSteps: Player.golfBall.snapMinGroundedSteps = Player.golfBall.DefaultSnapMinGroundedSteps; break;
             }
