@@ -20,7 +20,6 @@ namespace dev.mikeee324.OpenPutt
 
         public ScoreboardPlayerRowType rowType;
 
-        //public PlayerManager player;
         public ScoreboardPlayerColumn[] columns;
         [OpenPuttFoldoutGroup("References")]
         public RectTransform rectTransform;
@@ -60,10 +59,6 @@ namespace dev.mikeee324.OpenPutt
         public void Refresh(PlayerManager player = null)
         {
             UpdateVisibility(player);
-
-            // If in speed golf mode - update totals to include in progress courses
-            //if (scoreboard.manager.SpeedGolfMode && Utilities.IsValid(player))
-            //    player.UpdateTotals();
 
             for (var i = 0; i < columns.Length; i++)
                 columns[i].Refresh(player);

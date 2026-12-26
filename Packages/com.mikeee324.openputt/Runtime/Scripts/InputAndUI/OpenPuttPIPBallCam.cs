@@ -30,9 +30,6 @@ namespace dev.mikeee324.OpenPutt
         [Tooltip("Minimum ball speed (m/s) before the PiP is allowed to show")]
         public float minMoveSpeed = 0.2f;
         [OpenPuttFoldoutGroup("Behaviour")]
-        [Tooltip("If the ball is closer than this to the camera you're viewing through, don't bother showing the PiP")]
-        public float minBallDistance = 2f;
-        [OpenPuttFoldoutGroup("Behaviour")]
         [Tooltip("How long to keep the PiP up after the show conditions stop (avoids flicker)")]
         public float hideDelay = 0.75f;
 

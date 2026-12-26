@@ -133,8 +133,6 @@ public class ScoreboardPlayerColumn : UdonSharpBehaviour
             if ((col - 1) < 0 || (col - 1) >= player.courseStates.Length)
                 return;
 
-            //  if (col - 1 < player.courseStates.Length)
-
             var courseState = player.courseStates[col - 1];
             var holeScore = player.courseScores[col - 1];
             var course = openPutt.courses[col - 1];
@@ -168,8 +166,6 @@ public class ScoreboardPlayerColumn : UdonSharpBehaviour
                         var timeOnThisCourse = player.courseTimes[col - 1];
                         if (courseState == CourseState.Playing)
                         {
-                            // timeOnThisCourse = DateTime.UtcNow.GetUnixTimestamp() - timeOnThisCourse;
-                            // SetText(TimeSpan.FromSeconds(timeOnThisCourse).ToString(@"m\:ss"));
                             SetText("-");
                         }
                         else

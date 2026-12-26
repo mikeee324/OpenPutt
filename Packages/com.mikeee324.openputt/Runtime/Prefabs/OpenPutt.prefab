@@ -2758,7 +2758,6 @@ MonoBehaviour:
   mainBallCam: {fileID: 6479550633544362103}
   pipEnabled: 1
   minMoveSpeed: 0.2
-  minBallDistance: 2
   hideDelay: 0.75
   followDistance: 1.5
   followHeight: 0.6
@@ -2942,7 +2941,6 @@ MonoBehaviour:
   allowAnyClubOffCourse: 0
   scoreMaxPersistantTimeInSeconds: 900
   enableDevModeForAll: 0
-  ballRenderQueueBase: -1
   devModePlayerWhitelist:
   - mikeee324
   - TummyTime
@@ -3245,13 +3243,9 @@ MonoBehaviour:
   cameraCullMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  cameraCullPlayersMask:
-    serializedVersion: 2
-    m_Bits: 8387071
   lineMinLength: 0.1
   lineMaxLength: 2
   aimUpAngle: 10
-  uiSmoothSpeed: 5
   powerBarGradient:
     serializedVersion: 2
     key0: {r: 0.08116722, g: 1, b: 0, a: 1}

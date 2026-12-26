@@ -281,20 +281,24 @@ namespace dev.mikeee324.OpenPutt
                 }
                 else
                 {
-                    for (var i = remoteAudioSourceID; i < remotePlayerAudioSources.Length; i++)
+                    // Look through the other sources for one that isn't playing anything
+                    AudioSource freeSource = null;
+                    for (var i = 1; i < remotePlayerAudioSources.Length; i++)
                     {
-                        /// We looped around and did not find an audiosource we can use - just give up
-                        if (i == originalSourceID)
-                            return;
+                        var candidateID = (originalSourceID + i) % remotePlayerAudioSources.Length;
+                        var candidate = remotePlayerAudioSources[candidateID];
+                        if (!Utilities.IsValid(candidate) || candidate.isPlaying) continue;
 
-                        // We found an audio source that isn't playing anything!
-                        if (!audioSource.isPlaying)
-                        {
-                            remoteAudioSourceID = i;
-                            if (Utilities.IsValid(remotePlayerAudioSources[remoteAudioSourceID]))
-                                audioSource = remotePlayerAudioSources[remoteAudioSourceID];
-                        }
+                        freeSource = candidate;
+                        remoteAudioSourceID = (candidateID + 1) % remotePlayerAudioSources.Length;
+                        break;
                     }
+
+                    // Everything is busy - just give up
+                    if (!Utilities.IsValid(freeSource))
+                        return;
+
+                    audioSource = freeSource;
                 }
             }
 
