@@ -58,9 +58,6 @@ namespace dev.mikeee324.OpenPutt
         [OpenPuttFoldoutGroup("Camera Settings")]
         [Tooltip("Layers the ball camera is allowed to render")]
         public LayerMask cameraCullMask = -1;
-        [OpenPuttFoldoutGroup("Camera Settings")]
-        [Tooltip("Layers containing other players that the ball camera is allowed to render")]
-        public LayerMask cameraCullPlayersMask = -1;
 
         [OpenPuttFoldoutGroup("Aim Line Settings")]
         [Tooltip("Minimum length of the aim line")]
@@ -71,9 +68,6 @@ namespace dev.mikeee324.OpenPutt
         [OpenPuttFoldoutGroup("Aim Line Settings")]
         [Tooltip("Angle to aim the line up when no gravity (degrees)")]
         public float aimUpAngle = 10f;
-        [OpenPuttFoldoutGroup("Aim Line Settings")]
-        [Tooltip("Smoothing speed for UI elements")]
-        public float uiSmoothSpeed = 5f;
         [OpenPuttFoldoutGroup("Aim Line Settings")]
         [Tooltip("Gradient for power bar color")]
         public Gradient powerBarGradient;

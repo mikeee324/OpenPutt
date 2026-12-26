@@ -37,8 +37,6 @@ namespace dev.mikeee324.OpenPutt
 
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
         public RectTransform rectTransform;
-        [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
-        public Canvas myCanvas;
 
         [Tooltip("Optional - the colliders the VRChat UI laser hits. Disabled when the player is too far away to keep the board visible but unclickable (see ScoreboardPositioner.interactionMaxRadius). Auto-found in children if left empty.")]
         public Collider[] interactionColliders = new Collider[0];
@@ -81,8 +79,6 @@ namespace dev.mikeee324.OpenPutt
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
         public GameObject rowPrefab;
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
-        public GameObject columnPrefab;
-        [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
         public Button scoreboardTabBackground;
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
         public Button scoreboardTimerTabBackground;
@@ -111,8 +107,6 @@ namespace dev.mikeee324.OpenPutt
         [HideInInspector] public Button[] tabContentOwner;
 
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
-        public RectTransform leftTabsPanel;
-        [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
         public RectTransform rightTabsPanel;
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
         public TextMeshProUGUI creditsText;
@@ -120,9 +114,6 @@ namespace dev.mikeee324.OpenPutt
         public TextMeshProUGUI updateAvailableLabel;
         [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
         public TextMeshProUGUI changelogText;
-
-        [OpenPuttFoldoutGroup("Internal References (All are required to be set)")]
-        public Image scoreboardBackground;
 
         [Tooltip("Every ScoreboardControl on the Settings tab - refreshed together by RefreshSettingsMenu")]
         public ScoreboardControl[] settingsControls = new ScoreboardControl[0];
@@ -759,7 +750,7 @@ namespace dev.mikeee324.OpenPutt
                 openPuttTabBackground.colors = colorBlock;
             }
 
-            var devModeEnabled = manager.LocalPlayerCanAccessDevMode || manager.LocalPlayerCanAccessToolbox;
+            var devModeEnabled = manager.LocalPlayerCanAccessToolbox;
             devModeTabBackground.gameObject.SetActive(devModeEnabled);
 
             rightTabsPanel.sizeDelta = new Vector2(devModeEnabled ? 1.01f : .81f, rightTabsPanel.sizeDelta.y);
@@ -927,8 +918,6 @@ namespace dev.mikeee324.OpenPutt
             row.gameObject.SetActive(true);
             row.rowCanvas = row.GetComponent<Canvas>();
             row.scoreboard = scoreboard;
-            //if (!Utilities.IsValid(parent))
-            //    row.player = scoreboard.manager.openPutt.objectAssigner.transform.GetChild(rowID).GetComponent<PlayerManager>();
             row.rectTransform = newRow;
             row.columns = new ScoreboardPlayerColumn[scoreboardColumnCount];
 

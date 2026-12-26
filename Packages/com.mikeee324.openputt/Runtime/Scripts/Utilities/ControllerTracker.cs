@@ -285,24 +285,9 @@ public class ControllerTracker : UdonSharpBehaviour
     /// <returns>Linear velocity of the offset point in meters per second.</returns>
     public Vector3 GetVelocityAtOffset(VRCPlayerApi.TrackingDataType dataType, Vector3 localOffset)
     {
-        return SampleVelocityAtOffset(dataType, localOffset, trackingRewindSeconds, trackingSmoothingSeconds);
-    }
-
-    /// <summary>
-    /// Gets the linear velocity of an offset point over an explicit window, ending endSecondsBack
-    /// before the current frame. Lets a caller sample the swing around the moment of contact rather
-    /// than at whatever later frame it happens to be applying the hit on.
-    /// </summary>
-    /// <param name="dataType">The tracking data type (Head, LeftHand, RightHand).</param>
-    /// <param name="localOffset">The offset vector in the local space of the tracking point.</param>
-    /// <param name="endSecondsBack">How far before the current frame the window should end.</param>
-    /// <param name="windowSeconds">How far back from that end point the window reaches.</param>
-    /// <returns>Linear velocity of the offset point in meters per second.</returns>
-    public Vector3 SampleVelocityAtOffset(VRCPlayerApi.TrackingDataType dataType, Vector3 localOffset, float endSecondsBack, float windowSeconds)
-    {
         if (!initialized) return Vector3.zero;
 
-        if (!ResolveSampleWindow(endSecondsBack, windowSeconds)) return Vector3.zero;
+        if (!ResolveSampleWindow(trackingRewindSeconds, trackingSmoothingSeconds)) return Vector3.zero;
 
         var newestPos = GetPosition(dataType, windowNewestIdx);
         var newestRot = GetRotation(dataType, windowNewestIdx);
@@ -315,15 +300,6 @@ public class ControllerTracker : UdonSharpBehaviour
 
         // Calculate velocity of the offset point over the calculation window
         return (offsetPointNewestPos - offsetPointOldestPos) / windowDeltaTime;
-    }
-
-    /// <summary>
-    /// Time.timeAsDouble of the sample recorded framesBack frames ago (0 = newest)
-    /// </summary>
-    public double GetTimestampFramesAgo(int framesBack)
-    {
-        if (!Utilities.IsValid(timestamps)) return Time.timeAsDouble;
-        return timestamps[GetIndexWithOffset(framesBack)];
     }
 
     /// <summary>

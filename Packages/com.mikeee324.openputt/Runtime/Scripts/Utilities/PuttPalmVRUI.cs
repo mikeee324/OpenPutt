@@ -54,13 +54,6 @@ namespace dev.mikeee324.OpenPutt
         [Tooltip("How quickly the palm UI rotates to face the head. Lower values are snappier, higher values are smoother but can look laggy when turning quickly. Set to 0 to disable smoothing.")]
         public float vrUIRotationSmoothTime = 0.08f;
 
-        // [Header("Debug")]
-        // [Tooltip("Line renderer to show palm direction")]
-        // public LineRenderer debugPalmLine;
-
-        // [Tooltip("Line renderer to show world up direction")]
-        // public LineRenderer debugWorldUpLine;
-
         private Transform vrUIRoot;
         private Vector3 vrUIBaseScale = Vector3.one;
         private Vector3 vrUITargetScale = Vector3.one;
@@ -81,24 +74,6 @@ namespace dev.mikeee324.OpenPutt
             vrUITargetScale = vrUIBaseScale * scaleMultiplier;
             vrUIDistanceScaleMultiplier = Mathf.Max(scaleMultiplier, 0.01f);
         }
-
-        // private void DrawDebugLines(Vector3 origin, Vector3 palmDir, float palmUpDot, float activeThreshold)
-        // {
-        //     if (!Utilities.IsValid(debugPalmLine) || !Utilities.IsValid(debugWorldUpLine))
-        //         return;
-
-        //     debugPalmLine.positionCount = 2;
-        //     debugPalmLine.SetPosition(0, origin);
-        //     debugPalmLine.SetPosition(1, origin + palmDir.normalized * .1f * vrUIDistanceScaleMultiplier);
-        //     Color palmColor = palmUpDot > activeThreshold ? Color.green : Color.red;
-        //     debugPalmLine.sharedMaterial.color = palmColor;
-
-        //     debugWorldUpLine.positionCount = 2;
-        //     debugWorldUpLine.SetPosition(0, origin);
-        //     debugWorldUpLine.SetPosition(1, origin + Vector3.up * .1f * vrUIDistanceScaleMultiplier);
-        //     Color worldColor = Color.blue;
-        //     debugWorldUpLine.sharedMaterial.color = worldColor;
-        // }
 
         void Start()
         {
@@ -185,26 +160,6 @@ namespace dev.mikeee324.OpenPutt
                 vrUIJustActivated = true;
             }
 
-            // draw debug lines for palm direction and world up when debugMode is enabled
-            // if (Utilities.IsValid(openPutt) && openPutt.debugMode)
-            // {
-            //     // disable debug lines when not in debug mode to avoid unnecessary overhead
-            //     if (Utilities.IsValid(debugPalmLine) && !debugPalmLine.gameObject.activeSelf)
-            //         debugPalmLine.gameObject.SetActive(true);
-            //     if (Utilities.IsValid(debugWorldUpLine) && !debugWorldUpLine.gameObject.activeSelf)
-            //         debugWorldUpLine.gameObject.SetActive(true);
-
-            //     DrawDebugLines(handPosition, palmUpDirection, palmUpDot, activeThreshold);
-            // }
-            // else
-            // {
-            //     // disable debug lines when not in debug mode to avoid unnecessary overhead
-            //     if (Utilities.IsValid(debugPalmLine) && debugPalmLine.gameObject.activeSelf)
-            //         debugPalmLine.gameObject.SetActive(false);
-            //     if (Utilities.IsValid(debugWorldUpLine) && debugWorldUpLine.gameObject.activeSelf)
-            //         debugWorldUpLine.gameObject.SetActive(false);
-            // }
-
             if (Mathf.Approximately(vrUIVisibilityDirection, 0f))
                 vrUIVisibilityDirection = vrUIVisibilityTarget ? 1f : -1f;
 
@@ -277,8 +232,6 @@ namespace dev.mikeee324.OpenPutt
         {
             if (!Utilities.IsValid(player) || !player.isLocal || !isInVR || !Utilities.IsValid(vrUIRoot))
             {
-                //if (Utilities.IsValid(openPutt) && openPutt.debugMode)
-                //    OpenPuttUtils.Log(this, $"PalmUI[height-change] ignored playerValid={Utilities.IsValid(player)} isLocal={(Utilities.IsValid(player) ? player.isLocal : false)} isInVR={isInVR} rootValid={Utilities.IsValid(vrUIRoot)}");
                 return;
             }
 

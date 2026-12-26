@@ -305,11 +305,6 @@ namespace dev.mikeee324.OpenPutt
                 }
                 activeUI.relativeScore.text = $"<size=200>{holesCompleted}/{totalHoles}</size>";
                 activeUI.totalScore.text = $"Holes\nCompleted";
-
-                // var rankText = "-";
-                // if (Utilities.IsValid(localPlayerManager) && localPlayerManager.ScoreboardPositionByScore >= 0)
-                //     rankText = GetPlaceName(localPlayerManager.ScoreboardPositionByScore + 1);
-                // activeUI.relativeScore.text = rankText;
             }
 
             bool isLeftHanded = localPlayerManager.IsInLeftHandedMode;
@@ -318,26 +313,6 @@ namespace dev.mikeee324.OpenPutt
 
             // Club choice availability (e.g. cycle club buttons) depends on the current course, so refresh it here too
             UpdateButtonStates();
-        }
-
-        private string GetPlaceName(int position)
-        {
-            if (position <= 0) return "-";
-            var rem100 = position % 100;
-            if (rem100 >= 11 && rem100 <= 13)
-                return position + "th";
-
-            switch (position % 10)
-            {
-                case 1:
-                    return position + "st";
-                case 2:
-                    return position + "nd";
-                case 3:
-                    return position + "rd";
-                default:
-                    return position + "th";
-            }
         }
 
         /// <summary>

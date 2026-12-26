@@ -14,7 +14,7 @@ namespace dev.mikeee324.OpenPutt
     public class OpenPutt : UdonSharpBehaviour
     {
         [NonSerialized]
-        public readonly string CurrentVersion = "1.1.1";
+        public readonly string CurrentVersion = "1.1.2";
 
         #region References
         [OpenPuttDescription("The central OpenPutt controller for this world - it links all the player prefabs, courses and scoreboards together.")]
@@ -99,10 +99,6 @@ namespace dev.mikeee324.OpenPutt
 
         #region Other Settings
 
-        [OpenPuttFoldoutGroup("Other Settings")]
-        [Tooltip("Advanced: Can be used to adjust the ball render queue values (Useful when wanting to make balls render through walls.. you may have to lower the render queue of your world materials for this to work)")]
-        public int ballRenderQueueBase = 2000;
-
         [Tooltip("A list of players that can access the dev mode tab by default")]
         public string[] devModePlayerWhitelist = { "mikeee324", "TummyTime", "Narfe" };
 
@@ -131,6 +127,11 @@ namespace dev.mikeee324.OpenPutt
         /// Returns the current number of players that have started playing at least 1 course
         /// </summary>
         public int CurrentPlayerCount => Utilities.IsValid(playerListManager) && Utilities.IsValid(playerListManager.PlayersSortedByScore) ? playerListManager.PlayersSortedByScore.Length : 0;
+
+        /// <summary>
+        /// Whether the local player is on the dev mode whitelist
+        /// </summary>
+        public bool LocalPlayerIsWhitelisted => OpenPuttUtils.LocalPlayerIsValid() && devModePlayerWhitelist.Contains(Networking.LocalPlayer.displayName);
 
         /// <summary>
         /// Keeps a reference to the PlayerManager that is assigned to the local player

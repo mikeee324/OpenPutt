@@ -452,12 +452,7 @@ namespace dev.mikeee324.OpenPutt
 
                 if (CurrentHand == VRC_Pickup.PickupHand.None)
                 {
-                    if (clubRigidbody.velocity.magnitude > 0.001f)
-                    {
-                        //if (Utilities.IsValid(openPuttSync) && openPuttSync.LocalPlayerOwnsThisObject())
-                        //    openPuttSync._RequestFastSync(forceSync: true);
-                    }
-                    else
+                    if (clubRigidbody.velocity.magnitude <= 0.001f)
                     {
                         enabled = false;
                         ResetClubThrow();
@@ -629,8 +624,6 @@ namespace dev.mikeee324.OpenPutt
 
         public void _OnRespawn()
         {
-            // if (shaftScale > 10f)
-            //    _RescaleClub(true);
         }
 
         /// <summary>

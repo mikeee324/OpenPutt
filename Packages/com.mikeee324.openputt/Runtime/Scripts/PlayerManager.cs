@@ -20,7 +20,6 @@ namespace dev.mikeee324.OpenPutt
         public GolfBallPlayerLabel playerLabel;
         public GolfClubCollider golfClubHead;
         public OpenPutt openPutt;
-        public GameObject desktopCamera;
         public GolfClubColliderVisualiser golfClubVisualiser;
         public Renderer ballRenderer;
         public Renderer ballGhostRenderer;
@@ -106,25 +105,6 @@ namespace dev.mikeee324.OpenPutt
                 gradient.SetKeys(new[] { new GradientColorKey(_ballColor, 0.0f), new GradientColorKey(Color.black, 1.0f) }, new[] { new GradientAlphaKey(alpha, 1f), new GradientAlphaKey(alpha, 1f) });
                 trailRenderer.colorGradient = gradient;
                 trailRenderer.material.color = _ballColor;
-
-                // -- Set up render queues / zwrites so ball renders through walls and stuff
-                //bool localPlayerIsOwner = Utilities.IsValid(Networking.LocalPlayer) && Networking.LocalPlayer.IsValid() && Networking.LocalPlayer.IsOwner(gameObject);
-
-                // If we aren't using the default 2000 render queue number
-                // int renderQueueBase = Utilities.IsValid(openPutt) ? openPutt.ballRenderQueueBase : -1;
-                // if (renderQueueBase != -1)
-                // {
-                // Take the base render queue number and make sure local players ball renders in front of remote player balls
-                // Adjust ball render queue
-                // renderer.material.renderQueue = renderQueueBase + (localPlayerIsOwner ? 5 : 3);
-                // //renderer.material.SetInt("_ZWrite", 1);
-                // renderer.material.SetInt("_ZTest", 8);
-
-                // // Adjust trail renderer render queue
-                // tr.material.renderQueue = renderQueueBase + (localPlayerIsOwner ? 4 : 2);
-                // //tr.material.SetInt("_ZWrite", 1);
-                // tr.material.SetInt("_ZTest", 8);
-                //}
             }
             get => _ballColor;
         }
@@ -1113,9 +1093,6 @@ namespace dev.mikeee324.OpenPutt
                             break;
                         case CourseState.Playing:
                             // We don't include times for in progress courses - updating scoreboards is expensive
-                            // var time = DateTime.UtcNow.GetUnixTimestamp() - courseTimes[i];
-                            // if (time > 0)
-                            //     totalTime += time;
                             break;
                         case CourseState.Completed:
                             totalTime += courseTimes[i];
@@ -1246,10 +1223,6 @@ namespace dev.mikeee324.OpenPutt
             // Check what is underneath the ball
             if (Physics.Raycast(position, golfBall.gravityDirection, out var hit, maxDistance) && Utilities.IsValid(hit.collider))
             {
-                // Is it the kind of floor we are looking for?
-                // Collider col = hit.collider;
-                // bool rightKindOfFloor = Utilities.IsValid(col) && Utilities.IsValid(col.material) && Utilities.IsValid(col.material.name) && col.material.name.StartsWith(golfBall.floorMaterial.name);
-
                 foreach (var floorCollider in course.floorColliders)
                 {
                     if (!Utilities.IsValid(floorCollider))

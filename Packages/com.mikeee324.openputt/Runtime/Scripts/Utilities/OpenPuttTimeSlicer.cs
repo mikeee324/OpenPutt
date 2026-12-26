@@ -79,13 +79,6 @@ public class AgentUpdateController : TimeSlicer
 
             for (; _currentUpdateIndex < numberOfObjects && _stopwatch.Elapsed.TotalMilliseconds < timeAllowedPerFrame; _currentUpdateIndex++)
             {
-                // if (_currentUpdateIndex >= numberOfObjects)
-                // {
-                //     _currentUpdateIndex = 0;
-                //
-                //     _OnUpdateEnded();
-                //     _OnUpdateStarted();
-                // }
                 _OnUpdateItem(_currentUpdateIndex);
             }
 
