@@ -527,7 +527,9 @@ namespace dev.mikeee324.OpenPutt
             // Skip velocity smoothing on first frame only
             if (!CanTrackVelocity)
             {
-                FrameVelocitySmoothed = Vector3.zero;
+                // A waiting hit still needs this speed when the collider is following a foot
+                if (!hitPending)
+                    FrameVelocitySmoothed = Vector3.zero;
                 FrameVelocitySmoothedForScaling = Vector3.zero;
                 return;
             }
@@ -990,11 +992,6 @@ namespace dev.mikeee324.OpenPutt
 
             // Reset collider size
             ResizeClubCollider();
-        }
-
-        public void OverrideLastHitVelocity(float newSpeed)
-        {
-            LastKnownHitVelocity = newSpeed;
         }
     }
 }

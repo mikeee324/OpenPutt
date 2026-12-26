@@ -75,45 +75,14 @@ namespace dev.mikeee324.OpenPutt
         #region Internal Vars
 
         /// <summary>
-        /// Determines whether or not the local player currently has access to the dev mode tab
+        /// Determines whether or not the local player currently has access to the dev mode settings
         /// </summary>
-        public bool LocalPlayerCanAccessDevMode
-        {
-            get
-            {
-                if (openPutt.enableDevModeForAll)
-                    return true;
-
-                var localPlayerName = OpenPuttUtils.LocalPlayerIsValid() ? Networking.LocalPlayer.displayName : null;
-
-                if (Utilities.IsValid(localPlayerName) && openPutt.devModePlayerWhitelist.Contains(localPlayerName))
-                    return true;
-
-                return false;
-            }
-        }
+        public bool LocalPlayerCanAccessDevMode => openPutt.enableDevModeForAll || openPutt.LocalPlayerIsWhitelisted;
 
         /// <summary>
-        /// Determines whether or not the local player currently has access to the dev mode tab
+        /// Determines whether or not the local player can open the toolbox tab (dev mode access, or tapping enough times)
         /// </summary>
-        public bool LocalPlayerCanAccessToolbox
-        {
-            get
-            {
-                if (openPutt.enableDevModeForAll)
-                    return true;
-
-                var localPlayerName = OpenPuttUtils.LocalPlayerIsValid() ? Networking.LocalPlayer.displayName : null;
-
-                if (Utilities.IsValid(localPlayerName) && openPutt.devModePlayerWhitelist.Contains(localPlayerName))
-                    return true;
-
-                if (devModeTaps >= 30)
-                    return true;
-
-                return false;
-            }
-        }
+        public bool LocalPlayerCanAccessToolbox => LocalPlayerCanAccessDevMode || devModeTaps >= 30;
 
         /// <summary>
         /// Whether or not the scoreboard is showing course times instead of scores
@@ -285,7 +254,7 @@ namespace dev.mikeee324.OpenPutt
                 }
             }
 
-            var devModeEnabled = LocalPlayerCanAccessDevMode || LocalPlayerCanAccessToolbox;
+            var devModeEnabled = LocalPlayerCanAccessToolbox;
 
             if (!devModeEnabled && requestedScoreboardView == ScoreboardView.DevMode)
                 requestedScoreboardView = ScoreboardView.Scoreboard;

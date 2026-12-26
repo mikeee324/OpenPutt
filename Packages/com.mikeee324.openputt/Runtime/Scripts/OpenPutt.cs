@@ -133,6 +133,11 @@ namespace dev.mikeee324.OpenPutt
         public int CurrentPlayerCount => Utilities.IsValid(playerListManager) && Utilities.IsValid(playerListManager.PlayersSortedByScore) ? playerListManager.PlayersSortedByScore.Length : 0;
 
         /// <summary>
+        /// Whether the local player is on the dev mode whitelist
+        /// </summary>
+        public bool LocalPlayerIsWhitelisted => OpenPuttUtils.LocalPlayerIsValid() && devModePlayerWhitelist.Contains(Networking.LocalPlayer.displayName);
+
+        /// <summary>
         /// Keeps a reference to the PlayerManager that is assigned to the local player
         /// </summary>
         [HideInInspector]

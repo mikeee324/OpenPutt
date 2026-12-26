@@ -759,7 +759,7 @@ namespace dev.mikeee324.OpenPutt
                 openPuttTabBackground.colors = colorBlock;
             }
 
-            var devModeEnabled = manager.LocalPlayerCanAccessDevMode || manager.LocalPlayerCanAccessToolbox;
+            var devModeEnabled = manager.LocalPlayerCanAccessToolbox;
             devModeTabBackground.gameObject.SetActive(devModeEnabled);
 
             rightTabsPanel.sizeDelta = new Vector2(devModeEnabled ? 1.01f : .81f, rightTabsPanel.sizeDelta.y);

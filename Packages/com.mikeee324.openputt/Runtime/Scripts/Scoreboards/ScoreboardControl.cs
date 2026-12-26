@@ -386,8 +386,7 @@ namespace dev.mikeee324.OpenPutt
                 case SettingId.DevForAll:
                 {
                     // Only whitelisted players may flip this, and it's owner-synced on the OpenPutt object
-                    var localPlayerName = OpenPuttUtils.LocalPlayerIsValid() ? Networking.LocalPlayer.displayName : null;
-                    if (Utilities.IsValid(localPlayerName) && OpenPutt.devModePlayerWhitelist.Contains(localPlayerName))
+                    if (OpenPutt.LocalPlayerIsWhitelisted)
                     {
                         OpenPuttUtils.SetOwner(Networking.LocalPlayer, OpenPutt.gameObject);
                         OpenPutt.enableDevModeForAll = v;
